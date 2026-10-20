@@ -121,9 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const supabase = getSupabaseBrowserClient();
       const { data, error } = await supabase
         .from('otps')
-        .select('id, code, used, expires_at')
+        .select('id, code, expires_at')
         .eq('identifier', pendingMobile)
-        .eq('used', false)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -131,8 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error || !data) return false;
       if (data.code !== code) return false;
       if (new Date(data.expires_at) < new Date()) return false;
-
-      await supabase.from('otps').update({ used: true }).eq('id', data.id);
 
       const next: AuthState = {
         ...defaultState,

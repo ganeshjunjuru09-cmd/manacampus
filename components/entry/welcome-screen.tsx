@@ -61,7 +61,6 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
       .from('otps')
       .select('code')
       .eq('identifier', mobile)
-      .eq('used', false)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
@@ -111,16 +110,15 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
     try {
       const success = await verifyOtp(otp);
       if (success) {
-        if (state.profile) {
-          setStep('success');
-          setTimeout(() => {
+        setStep('success');
+        setTimeout(() => {
+          if (state.profile) {
             if (onClose) onClose();
             router.push('/profile');
-          }, 1200);
-        } else {
-          setStep('success');
-          setTimeout(() => setStep('role'), 1200);
-        }
+          } else {
+            setStep('role');
+          }
+        }, 600);
       } else {
         setOtpError('Invalid or expired code. Please try again.');
       }

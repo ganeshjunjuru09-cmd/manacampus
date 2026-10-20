@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 
 const SPLASH_KEY = 'lokasathi-splash-shown';
-const SPLASH_DURATION = 2800;
+const SPLASH_DURATION = 800;
 
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   const [fading, setFading] = useState(false);
