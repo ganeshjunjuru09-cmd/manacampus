@@ -34,16 +34,7 @@ export function AuthGate() {
 
   return (
     <Dialog open={authGateOpen} onOpenChange={setAuthGateOpen}>
-      <DialogContent className="ls-auth-gate max-w-sm overflow-hidden p-0">
-        <button
-          type="button"
-          onClick={() => setAuthGateOpen(false)}
-          className="ls-auth-gate-close"
-          aria-label="Close"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
+      <DialogContent className="ls-auth-gate max-w-sm overflow-hidden p-0" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
         <div className="ls-auth-gate-banner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -80,12 +71,11 @@ export function AuthGate() {
         <div className="ls-auth-gate-body">
           <DialogHeader className="ls-auth-gate-header">
             <DialogTitle className="ls-auth-gate-title">
-              You&apos;re browsing as a guest
+              Sign in required
             </DialogTitle>
             <DialogDescription className="ls-auth-gate-desc">
-              Sign in to like, comment, save posts, join volunteer drives, and
-              access personalized services. Public browsing is always free
-              without an account.
+              You must sign in to use ManaCampus. Login is required to access
+              any feature — no guest browsing is available.
             </DialogDescription>
           </DialogHeader>
 
@@ -116,13 +106,6 @@ export function AuthGate() {
               Sign In to Continue
               <ArrowRight className="ml-1.5 h-4 w-4" />
             </Button>
-            <button
-              type="button"
-              onClick={() => setAuthGateOpen(false)}
-              className="ls-auth-gate-dismiss"
-            >
-              Maybe later
-            </button>
           </div>
         </div>
       </DialogContent>

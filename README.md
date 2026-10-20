@@ -1,3 +1,3 @@
-# manacampus
+# ManaCampus
 
-[![Open in Bolt](https://bolt.new/static/open-in-bolt.svg)](https://bolt.new/~/sb1-4mcr89dt)
+Connecting people with help, services & information across Andhra Pradesh and India.

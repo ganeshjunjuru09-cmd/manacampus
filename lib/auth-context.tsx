@@ -55,6 +55,7 @@ interface AuthContextValue {
   pendingMobile: string | null;
   sendOtp: (mobile: string) => Promise<void>;
   verifyOtp: (code: string) => Promise<boolean>;
+  signInWithGoogle: () => Promise<void>;
   changeMobile: () => void;
   setRole: (role: UserRole) => void;
   completeProfile: (profile: UserProfile) => void;
@@ -76,6 +77,29 @@ const defaultState: AuthState = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function profileFromRow(row: Record<string, unknown>): UserProfile {
+  return {
+    fullName: (row.full_name as string) ?? '',
+    email: (row.email as string) ?? '',
+    location: ((row.city as string) ?? '') + ', ' + ((row.state as string) ?? ''),
+    city: (row.city as string) ?? '',
+    state: (row.state as string) ?? '',
+    bio: (row.bio as string) ?? '',
+    preferredLanguage: ((row.preferred_language as 'en' | 'te' | 'hi') ?? 'en'),
+    photoUrl: (row.photo_url as string) ?? undefined,
+    role: ((row.role as UserRole) ?? 'student'),
+    education: (row.education as string) ?? undefined,
+    college: (row.college as string) ?? undefined,
+    course: (row.course as string) ?? undefined,
+    skills: (row.skills as string[]) ?? undefined,
+    volunteerInterests: (row.volunteer_interests as string[]) ?? undefined,
+    availability: (row.availability as string) ?? undefined,
+    dateOfBirth: (row.date_of_birth as string) ?? undefined,
+    gender: (row.gender as string) ?? undefined,
+    userId: (row.user_id as string) ?? undefined,
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(defaultState);
@@ -106,9 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sendOtp = useCallback(
     async (mobile: string) => {
       setPendingMobile(mobile);
-      // Login is DB-controlled: no new OTP is generated. Only codes already
-      // stored in the otps table for this identifier can verify. The welcome
-      // screen reads and displays the stored code for testing.
     },
     []
   );
@@ -131,19 +152,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.code !== code) return false;
       if (new Date(data.expires_at) < new Date()) return false;
 
+      // Look up existing profile by mobile
+      const { data: existing } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('mobile', pendingMobile)
+        .maybeSingle();
+
+      const profile = existing ? profileFromRow(existing as Record<string, unknown>) : null;
+
       const next: AuthState = {
         ...defaultState,
-        status: state.profile ? 'profile-complete' : 'otp-verified',
+        status: profile ? 'profile-complete' : 'otp-verified',
         mobileNumber: pendingMobile,
         mobileVerified: true,
-        emailVerified: false,
-        profile: state.profile,
+        emailVerified: profile?.email ? Boolean(profile.email) : false,
+        profile,
       };
       persist(next);
       return true;
     },
-    [pendingMobile, state.profile, persist]
+    [pendingMobile, persist]
   );
+
+  const signInWithGoogle = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/home` : undefined,
+      },
+    });
+  }, []);
 
   const changeMobile = useCallback(() => {
     setPendingMobile(null);
@@ -174,15 +214,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeProfile = useCallback(
     (profile: UserProfile) => {
+      const userId = profile.userId || `LS${Date.now().toString(36).toUpperCase().slice(-6)}`;
       const next: AuthState = {
         ...state,
         status: 'profile-complete',
-        profile: {
-          ...profile,
-          userId: profile.userId || `LS${Date.now().toString(36).toUpperCase().slice(-6)}`,
-        },
+        profile: { ...profile, userId },
       };
       persist(next);
+
+      // Persist to database
+      const supabase = getSupabaseBrowserClient();
+      supabase.from('user_profiles').upsert({
+        user_id: userId,
+        mobile: state.mobileNumber,
+        email: profile.email || null,
+        full_name: profile.fullName,
+        photo_url: profile.photoUrl || null,
+        role: profile.role,
+        provider: 'otp',
+        education: profile.education || null,
+        college: profile.college || null,
+        course: profile.course || null,
+        skills: profile.skills || null,
+        volunteer_interests: profile.volunteerInterests || null,
+        availability: profile.availability || null,
+        date_of_birth: profile.dateOfBirth || null,
+        gender: profile.gender || null,
+        preferred_language: profile.preferredLanguage,
+        city: profile.city || null,
+        state: profile.state || null,
+        bio: profile.bio || null,
+      }).then();
     },
     [state, persist]
   );
@@ -197,17 +259,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state, persist]);
 
   const logout = useCallback(() => {
+    const supabase = getSupabaseBrowserClient();
+    supabase.auth.signOut().catch(() => {});
     persist(defaultState);
     setPendingMobile(null);
   }, [persist]);
 
+  // Strict auth check — blocks every action when logged out.
+  // Opens the auth gate modal and returns false.
   const requireAuth = useCallback(() => {
-    if (state.status === 'logged-out') {
+    if (state.status === 'logged-out' || !state.mobileVerified) {
       setAuthGateOpen(true);
       return false;
     }
     return true;
-  }, [state.status]);
+  }, [state.status, state.mobileVerified]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -215,6 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pendingMobile,
       sendOtp,
       verifyOtp,
+      signInWithGoogle,
       changeMobile,
       setRole,
       completeProfile,
@@ -229,6 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pendingMobile,
       sendOtp,
       verifyOtp,
+      signInWithGoogle,
       changeMobile,
       setRole,
       completeProfile,
