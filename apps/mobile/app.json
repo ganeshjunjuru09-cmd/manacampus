@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "ManaCampus",
+    "slug": "manacampus",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "manacampus",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F5F8FC"
+    },
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.lokasathi.app"
+    },
+    "android": {
+      "package": "in.lokasathi.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0879E8"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "manacampus"
+      },
+      "apiBaseUrl": "http://localhost:3000"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/manacampus"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
+  }
+}

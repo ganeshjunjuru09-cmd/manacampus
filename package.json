@@ -1,13 +1,19 @@
 {
-  "name": "nextjs",
+  "name": "manacampus",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/mobile"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "mobile:dev": "cd apps/mobile && npx expo start",
+    "mobile:android": "cd apps/mobile && npx expo start --android",
+    "mobile:build:apk": "cd apps/mobile && eas build -p android --profile preview",
     "build:android": "NEXT_ANDROID=1 NODE_OPTIONS=\"--require ./scripts/patch-fs-readdir.js\" next build && npx cap sync android",
     "android:open": "npx cap open android",
     "android:run": "npx cap run android",
