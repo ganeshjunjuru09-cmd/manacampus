@@ -1,0 +1,474 @@
+'use client';
+
+import { useState, useCallback, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth, type UserRole } from '@/lib/auth-context';
+import { useLocation } from '@/hooks/use-location';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/utils';
+import {
+  ShieldCheck,
+  ArrowRight,
+  Loader2,
+  CheckCircle2,
+  X,
+  GraduationCap,
+  HandHeart,
+  Sparkles,
+  Phone,
+  Lock,
+  KeyRound,
+  AlertCircle,
+} from 'lucide-react';
+
+type Step = 'mobile' | 'otp' | 'success' | 'role';
+
+interface WelcomeScreenProps {
+  onClose?: () => void;
+}
+
+interface DemoCredential {
+  mobile: string;
+  label: string;
+}
+
+const demoCredentials: DemoCredential[] = [
+  { mobile: '9999999999', label: 'Demo Account 1' },
+  { mobile: '9999999998', label: 'Demo Account 2' },
+  { mobile: '9999999997', label: 'Demo Account 3' },
+];
+
+export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
+  const router = useRouter();
+  const { sendOtp, verifyOtp, changeMobile, state, setRole } = useAuth();
+  const location = useLocation();
+
+  const [step, setStep] = useState<Step>('mobile');
+  const [mobile, setMobile] = useState('');
+  const [mobileError, setMobileError] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpError, setOtpError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [showDemoCreds, setShowDemoCreds] = useState(true);
+  const [demoOtp, setDemoOtp] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch the demo OTP hint for the entered mobile so testers can see it
+    if (step !== 'otp' || !mobile) return;
+    const supabase = getSupabaseBrowserClient();
+    supabase
+      .from('otps')
+      .select('code')
+      .eq('identifier', mobile)
+      .eq('used', false)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.code) setDemoOtp(data.code);
+      });
+  }, [step, mobile]);
+
+  const handleClose = useCallback(() => {
+    if (onClose) {
+      onClose();
+    }
+  }, [onClose]);
+
+  const validateMobile = (value: string) => {
+    const digits = value.replace(/\D/g, '');
+    if (digits.length === 0) return 'Mobile number is required';
+    if (digits.length !== 10) return 'Enter a valid 10-digit mobile number';
+    return '';
+  };
+
+  const handleSendOtp = useCallback(async () => {
+    const error = validateMobile(mobile);
+    if (error) {
+      setMobileError(error);
+      return;
+    }
+    setMobileError('');
+    setSubmitting(true);
+    try {
+      await sendOtp(mobile);
+      setStep('otp');
+    } catch {
+      setMobileError('Could not send OTP. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [mobile, sendOtp]);
+
+  const handleVerifyOtp = useCallback(async () => {
+    if (!/^\d{6}$/.test(otp)) {
+      setOtpError('Enter the 6-digit code');
+      return;
+    }
+    setOtpError('');
+    setSubmitting(true);
+    try {
+      const success = await verifyOtp(otp);
+      if (success) {
+        if (state.profile) {
+          setStep('success');
+          setTimeout(() => {
+            if (onClose) onClose();
+            router.push('/profile');
+          }, 1200);
+        } else {
+          setStep('success');
+          setTimeout(() => setStep('role'), 1200);
+        }
+      } else {
+        setOtpError('Invalid or expired code. Please try again.');
+      }
+    } catch {
+      setOtpError('Verification failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [otp, verifyOtp, state.profile, onClose, router]);
+
+  const handleChangeMobile = useCallback(() => {
+    changeMobile();
+    setStep('mobile');
+    setOtp('');
+    setOtpError('');
+    setDemoOtp(null);
+  }, [changeMobile]);
+
+  const handleRoleSelect = (role: UserRole) => {
+    setRole(role);
+    if (onClose) onClose();
+    router.push('/profile-setup');
+  };
+
+  const fillDemoMobile = (demoMobile: string) => {
+    setMobile(demoMobile);
+    setMobileError('');
+  };
+
+  return (
+    <div className="fixed inset-0 z-[250] flex flex-col overflow-hidden bg-background">
+      {/* Top visual panel */}
+      <div className="relative h-[42%] min-h-64 shrink-0 overflow-hidden bg-gradient-to-br from-sky-600 via-sky-700 to-teal-700">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-24 -left-12 h-64 w-64 rounded-full bg-white/5" />
+        <div className="pointer-events-none absolute right-1/4 top-1/3 h-32 w-32 rounded-full bg-white/5" />
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={handleClose}
+            className="absolute right-3 top-3 z-10 flex items-center gap-0.5 rounded-full bg-black/20 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition active:scale-95"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 px-7 pb-7">
+          <div className="mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
+            <svg viewBox="0 0 24 24" fill="none" className="h-8 w-8">
+              <path
+                d="M12 3L4 7v6c0 4.5 3.2 8.5 8 10 4.8-1.5 8-5.5 8-10V7l-8-4z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M9 12.5l2 2 4-4.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-white">
+            ManaCampus
+          </h1>
+          <p className="mt-1 text-sm font-medium text-white/85">
+            Learn, Grow, Belong — your community, connected
+          </p>
+        </div>
+      </div>
+
+      {/* Sheet */}
+      <div className="relative -mt-6 flex-1 overflow-y-auto rounded-t-[1.75rem] border-t border-border bg-background px-6 pt-7 pb-8 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
+        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-muted-foreground/25" />
+
+        {step === 'success' && (
+          <div className="flex flex-col items-center gap-3 pt-10 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-9 w-9" />
+            </div>
+            <h2 className="text-xl font-bold text-foreground">Login successful</h2>
+            <p className="text-sm text-muted-foreground">
+              {state.profile
+                ? 'Welcome back! Taking you to your profile...'
+                : "Welcome to ManaCampus! Let's set up your account."}
+            </p>
+          </div>
+        )}
+
+        {step === 'role' && (
+          <div>
+            <div className="mb-5 text-center">
+              <h2 className="text-lg font-bold text-foreground">How will you use ManaCampus?</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choose your role to personalize your experience</p>
+            </div>
+
+            <div className="space-y-2.5">
+              <RoleCard
+                onClick={() => handleRoleSelect('student')}
+                icon={GraduationCap}
+                iconClass="bg-sky-500/10 text-sky-600 dark:text-sky-400"
+                name="Student / Browser"
+                desc="Browse resources, scholarships, and opportunities"
+              />
+              <RoleCard
+                onClick={() => handleRoleSelect('volunteer')}
+                icon={HandHeart}
+                iconClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                name="Join as Volunteer"
+                desc="Help your community through donations and drives"
+              />
+              <RoleCard
+                onClick={() => handleRoleSelect('both')}
+                icon={Sparkles}
+                iconClass="bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                name="Both"
+                desc="Browse and volunteer — get all capabilities"
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 'mobile' && (
+          <div>
+            <div className="mb-5">
+              <h2 className="text-lg font-bold text-foreground">Get started</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Connecting you with help, services &amp; community across {location.state}
+              </p>
+            </div>
+
+            <label htmlFor="welcome-mobile" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <Phone className="h-3.5 w-3.5 text-primary" />
+              Mobile number
+            </label>
+            <div className="flex overflow-hidden rounded-xl border border-border bg-muted/40 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
+              <span className="flex items-center border-r border-border px-3.5 text-sm font-semibold text-muted-foreground">
+                +91
+              </span>
+              <input
+                id="welcome-mobile"
+                type="tel"
+                inputMode="numeric"
+                placeholder="98765 43210"
+                value={mobile}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  setMobile(digits);
+                  if (mobileError) setMobileError('');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSendOtp();
+                }}
+                className="w-full bg-transparent px-3.5 py-3.5 text-sm tracking-wide text-foreground outline-none placeholder:text-muted-foreground/60"
+                aria-invalid={!!mobileError}
+              />
+            </div>
+            {mobileError && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {mobileError}
+              </p>
+            )}
+
+            {showDemoCreds && (
+              <div className="mt-4 rounded-xl border border-sky-200/60 bg-sky-50/60 p-3 dark:border-sky-900/40 dark:bg-sky-950/20">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-400">
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Demo Accounts (tap to fill)
+                </div>
+                <div className="space-y-1.5">
+                  {demoCredentials.map((cred) => (
+                    <button
+                      key={cred.mobile}
+                      type="button"
+                      onClick={() => fillDemoMobile(cred.mobile)}
+                      className="flex w-full items-center justify-between rounded-lg bg-white/60 px-2.5 py-1.5 text-xs transition hover:bg-white dark:bg-white/5 dark:hover:bg-white/10"
+                    >
+                      <span className="font-medium text-foreground">{cred.label}</span>
+                      <span className="font-mono font-semibold text-sky-700 dark:text-sky-400">+91 {cred.mobile}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-sky-700/80 dark:text-sky-400/80">
+                  The OTP will be shown on the next screen for testing.
+                </p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSendOtp}
+              disabled={submitting || mobile.length !== 10}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-sm transition enabled:active:scale-[0.98] disabled:opacity-50"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Sending OTP...
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </button>
+
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              Your number is secure. We use OTP verification.
+            </div>
+          </div>
+        )}
+
+        {step === 'otp' && (
+          <div>
+            <div className="mb-5 text-center">
+              <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <h2 className="text-lg font-bold text-foreground">Verify your mobile</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Enter the 6-digit code sent to{' '}
+                <span className="font-semibold text-foreground">+91 {mobile}</span>
+              </p>
+            </div>
+
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="------"
+              value={otp}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setOtp(digits);
+                if (otpError) setOtpError('');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleVerifyOtp();
+              }}
+              className="w-full rounded-xl border border-border bg-muted/40 px-4 py-4 text-center text-lg font-bold tracking-[0.5em] text-foreground outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 placeholder:tracking-[0.5em] placeholder:text-muted-foreground/40"
+              aria-invalid={!!otpError}
+              autoFocus
+            />
+            {otpError && (
+              <p className="mt-1.5 flex items-center justify-center gap-1 text-center text-xs font-medium text-destructive">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {otpError}
+              </p>
+            )}
+
+            {demoOtp && (
+              <div className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-emerald-200/60 bg-emerald-50/60 py-2 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                <KeyRound className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  Your OTP: <span className="font-mono font-bold tracking-wider">{demoOtp}</span>
+                </span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleVerifyOtp}
+              disabled={submitting || otp.length !== 6}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-sm transition enabled:active:scale-[0.98] disabled:opacity-50"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Verify &amp; Continue
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleChangeMobile}
+              className="mt-2.5 w-full py-2 text-center text-xs font-semibold text-primary"
+            >
+              Change number
+            </button>
+
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
+              <Lock className="h-3 w-3" />
+              OTP is verified against the database — no fake codes accepted.
+            </div>
+          </div>
+        )}
+
+        {step !== 'success' && step !== 'role' && (
+          <div className="mt-8 text-center text-2xs leading-relaxed text-muted-foreground">
+            By continuing, you agree to our{' '}
+            <Link href="/terms" className="font-semibold text-primary">Terms of Service</Link>
+            {' '}and{' '}
+            <Link href="/privacy" className="font-semibold text-primary">Privacy Policy</Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RoleCard({
+  onClick,
+  icon: Icon,
+  iconClass,
+  name,
+  desc,
+}: {
+  onClick: () => void;
+  icon: typeof GraduationCap;
+  iconClass: string;
+  name: string;
+  desc: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition active:scale-[0.98] hover:border-primary/30 hover:shadow-sm"
+    >
+      <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', iconClass)}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold text-foreground">{name}</span>
+        <span className="block text-xs leading-snug text-muted-foreground">{desc}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </button>
+  );
+}
+
+export function shouldSkipWelcome(): boolean {
+  return false;
+}
+
+export function markWelcomeSkipped() {
+  // No-op: login is mandatory, welcome cannot be skipped.
+}
