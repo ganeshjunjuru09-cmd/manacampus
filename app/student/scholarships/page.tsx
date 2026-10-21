@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { scholarships } from '@/lib/mock-data';
-
-export const metadata = { title: 'Scholarships' };
 
 export default function ScholarshipsPage() {
   const items: ListingItem[] = scholarships.map((s) => ({

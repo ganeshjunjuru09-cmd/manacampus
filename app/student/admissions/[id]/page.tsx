@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { admissions } from '@/lib/student-data';
 
-export const metadata = { title: 'Admission Details' };
-
-export function generateStaticParams() {
-  return admissions.map((a) => ({ id: a.id }));
-}
-
-export default function AdmissionDetailPage({ params }: { params: { id: string } }) {
+export default function AdmissionDetailPage() {
+  const params = useParams<{ id: string }>();
   const admission = admissions.find((a) => a.id === params.id);
-  if (!admission) notFound();
+  if (!admission) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

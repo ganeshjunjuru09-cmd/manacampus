@@ -1253,14 +1253,14 @@ html, body {
 .ls-feed-filter-bar,
 .ls-feed-empty {
   scroll-snap-align: start;
-  scroll-snap-stop: normal;
+  scroll-snap-stop: always;
 }
 
 .ls-feed-fullscreen-slide {
-  height: auto;
-  min-height: 100%;
+  height: 100%;
+  flex-shrink: 0;
   scroll-snap-align: start;
-  scroll-snap-stop: normal;
+  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
   background: hsl(var(--background));
@@ -1281,19 +1281,16 @@ html, body {
 }
 
 /* ===== Feed highlight pulse (when jumped to) ===== */
-@keyframes ls-feed-highlight {
-  0% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
-  20% { box-shadow: 0 0 0 3px hsl(var(--primary) / 0.5); }
-  100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
-}
-
 .ls-feed-highlight {
-  animation: ls-feed-highlight 1.5s ease-out;
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.4);
+  border-radius: 0.75rem;
 }
 
 /* ===== Feed Poster Slides (inserted every 9 feeds) ===== */
 .ls-feed-poster-slide {
   position: relative;
+  height: 100%;
+  flex-shrink: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -3988,14 +3985,7 @@ html, body {
 }
 
 .ls-shimmer-skeleton {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--muted) / 0.4) 25%,
-    hsl(var(--muted) / 0.7) 50%,
-    hsl(var(--muted) / 0.4) 75%
-  );
-  background-size: 200% 100%;
-  animation: ls-shimmer 1.5s ease-in-out infinite;
+  background: hsl(var(--muted) / 0.5);
   border-radius: 0.5rem;
 }
 
@@ -4025,20 +4015,7 @@ html, body {
 }
 
 .ls-post-source-banner--shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    hsl(var(--primary) / 0.12) 45%,
-    hsl(var(--primary) / 0.25) 50%,
-    hsl(var(--primary) / 0.12) 55%,
-    transparent 70%
-  );
-  transform: translateX(-150%);
-  animation: ls-shimmer-sweep 3s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
 }
 
 /* ===== Dark Mode (blood donation, quiz) ===== */
@@ -7748,6 +7725,9 @@ textarea.ls-admin-input {
 #main-content > * {
   flex: 1 1 0%;
   min-height: 0;
+}
+#main-content > .ls-swipe-pager-container {
+  overflow: visible;
 }
 
 /* ===== Route Shimmer Loading ===== */

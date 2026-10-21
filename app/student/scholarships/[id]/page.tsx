@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { scholarships } from '@/lib/mock-data';
 
-export const metadata = { title: 'Scholarship Details' };
-
-export function generateStaticParams() {
-  return scholarships.map((s) => ({ id: s.id }));
-}
-
-export default function ScholarshipDetailPage({ params }: { params: { id: string } }) {
+export default function ScholarshipDetailPage() {
+  const params = useParams<{ id: string }>();
   const scholarship = scholarships.find((s) => s.id === params.id);
-  if (!scholarship) notFound();
+  if (!scholarship) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

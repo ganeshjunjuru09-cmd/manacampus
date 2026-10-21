@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   BookOpen,
@@ -9,11 +11,6 @@ import {
   Briefcase,
   Newspaper,
 } from 'lucide-react';
-
-export const metadata = {
-  title: 'Resources',
-  description: 'Guides, documents, and learning resources.',
-};
 
 const resources = [
   { icon: Landmark, label: 'Government guides', desc: 'Step-by-step help for official services', href: '/government', tint: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },

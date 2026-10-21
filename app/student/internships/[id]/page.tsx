@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { studentInternships } from '@/lib/student-data';
 
-export const metadata = { title: 'Internship Details' };
-
-export function generateStaticParams() {
-  return studentInternships.map((i) => ({ id: i.id }));
-}
-
-export default function InternshipDetailPage({ params }: { params: { id: string } }) {
+export default function InternshipDetailPage() {
+  const params = useParams<{ id: string }>();
   const intern = studentInternships.find((i) => i.id === params.id);
-  if (!intern) notFound();
+  if (!intern) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

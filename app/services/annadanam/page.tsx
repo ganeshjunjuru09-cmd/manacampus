@@ -1,3 +1,5 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { PageSection } from '@/components/shared/page-section';
 import { DetailCard } from '@/components/shared/detail-card';
@@ -7,11 +9,6 @@ import { communityEvents } from '@/lib/mock-data';
 import { communityDrives } from '@/lib/service-data';
 import { UtensilsCrossed, Plus } from 'lucide-react';
 import Link from 'next/link';
-
-export const metadata = {
-  title: 'Annadanam',
-  description: 'Free food events, Annadanam programs, and meal services across Andhra Pradesh.',
-};
 
 const sectionNavItems = [
   { label: 'Upcoming Events', teluguLabel: 'కార్యక్రమాలు', href: '#events' },

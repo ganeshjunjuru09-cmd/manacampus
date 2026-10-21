@@ -1,14 +1,11 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { PageSection } from '@/components/shared/page-section';
 import { ResourceCard } from '@/components/shared/resource-card';
 import { SectionNav } from '@/components/shared/section-nav';
 import { scholarships, jobListings, volunteerOpportunities } from '@/lib/mock-data';
 import { getOpportunities } from '@/lib/home-data';
-
-export const metadata = {
-  title: 'Opportunities',
-  description: 'Jobs, internships, scholarships, training, and volunteer opportunities.',
-};
 
 const sectionNavItems = [
   { label: 'Jobs', teluguLabel: 'ఉద్యోగాలు', href: '#jobs' },

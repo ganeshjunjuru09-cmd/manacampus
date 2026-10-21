@@ -1,9 +1,6 @@
-import { Check, X, ShieldCheck, HandHeart, MessageCircle, Camera, Flag } from 'lucide-react';
+'use client';
 
-export const metadata = {
-  title: 'Community Guidelines',
-  description: 'ManaCampus community guidelines.',
-};
+import { Check, X, ShieldCheck, HandHeart, MessageCircle, Camera, Flag } from 'lucide-react';
 
 const dos = [
   { icon: HandHeart, text: 'Share verified opportunities, camps, and drives that help others' },

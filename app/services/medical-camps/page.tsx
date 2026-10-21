@@ -1,12 +1,9 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { MedicalCampsContent } from '@/components/home/medical-camps-content';
 import { PageSection } from '@/components/shared/page-section';
 import { InfoBanner } from '@/components/shared/info-banner';
-
-export const metadata = {
-  title: 'Medical Camps',
-  description: 'Upcoming free health camps, check-ups, and screening events across Andhra Pradesh.',
-};
 
 export default function MedicalCampsPage() {
   return (

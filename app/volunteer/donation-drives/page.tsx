@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { donationDrives } from '@/lib/volunteer-data';
-
-export const metadata = { title: 'Donation Drives' };
 
 export default function DonationDrivesPage() {
   const items: ListingItem[] = donationDrives.map((d) => ({

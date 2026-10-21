@@ -1,3 +1,5 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { PageSection } from '@/components/shared/page-section';
 import { InfoBanner } from '@/components/shared/info-banner';
@@ -5,11 +7,6 @@ import { SectionNav } from '@/components/shared/section-nav';
 import { TrustBadge } from '@/components/trust/trust-badge';
 import { emergencyResources } from '@/lib/service-data';
 import { Phone } from 'lucide-react';
-
-export const metadata = {
-  title: 'Emergency Resources',
-  description: 'Emergency contacts, helplines, and resources for Andhra Pradesh.',
-};
 
 const categories = Array.from(new Set(emergencyResources.map((r) => r.category)));
 

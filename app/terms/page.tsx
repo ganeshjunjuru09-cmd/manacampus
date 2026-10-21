@@ -1,7 +1,4 @@
-export const metadata = {
-  title: 'Terms & Conditions',
-  description: 'The terms and conditions for using ManaCampus.',
-};
+'use client';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Container } from '@/components/layout/container';

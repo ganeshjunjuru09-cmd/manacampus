@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -14,11 +16,6 @@ import {
   Droplet,
   UtensilsCrossed,
 } from 'lucide-react';
-
-export const metadata = {
-  title: 'About',
-  description: 'About ManaCampus — our mission and vision.',
-};
 
 const pillars = [
   { icon: Landmark, label: 'Government', desc: 'Services, schemes and official updates', href: '/government' },

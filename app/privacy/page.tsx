@@ -1,7 +1,4 @@
-export const metadata = {
-  title: 'Privacy Policy',
-  description: 'How ManaCampus collects, uses, and protects your personal information.',
-};
+'use client';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Container } from '@/components/layout/container';

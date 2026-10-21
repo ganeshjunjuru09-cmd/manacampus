@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { volunteerOpportunities } from '@/lib/volunteer-data';
 
-export const metadata = { title: 'Volunteer Opportunity Details' };
-
-export function generateStaticParams() {
-  return volunteerOpportunities.map((v) => ({ id: v.id }));
-}
-
-export default function VolunteerDetailPage({ params }: { params: { id: string } }) {
+export default function VolunteerDetailPage() {
+  const params = useParams<{ id: string }>();
   const vol = volunteerOpportunities.find((v) => v.id === params.id);
-  if (!vol) notFound();
+  if (!vol) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

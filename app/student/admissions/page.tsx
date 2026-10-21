@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { admissions } from '@/lib/student-data';
-
-export const metadata = { title: 'Admissions' };
 
 export default function AdmissionsPage() {
   const items: ListingItem[] = admissions.map((a) => ({

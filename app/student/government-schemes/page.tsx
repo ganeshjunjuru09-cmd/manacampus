@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { governmentSchemes } from '@/lib/student-data';
-
-export const metadata = { title: 'Government Schemes' };
 
 export default function GovernmentSchemesPage() {
   const items: ListingItem[] = governmentSchemes.map((s) => ({

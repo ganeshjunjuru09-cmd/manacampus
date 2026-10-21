@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { cetExams } from '@/lib/student-data';
 
-export const metadata = { title: 'CET Details' };
-
-export function generateStaticParams() {
-  return cetExams.map((c) => ({ id: c.id }));
-}
-
-export default function CETDetailPage({ params }: { params: { id: string } }) {
+export default function CETDetailPage() {
+  const params = useParams<{ id: string }>();
   const cet = cetExams.find((c) => c.id === params.id);
-  if (!cet) notFound();
+  if (!cet) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { donationDrives } from '@/lib/volunteer-data';
 
-export const metadata = { title: 'Donation Drive Details' };
-
-export function generateStaticParams() {
-  return donationDrives.map((d) => ({ id: d.id }));
-}
-
-export default function DonationDriveDetailPage({ params }: { params: { id: string } }) {
+export default function DonationDriveDetailPage() {
+  const params = useParams<{ id: string }>();
   const drive = donationDrives.find((d) => d.id === params.id);
-  if (!drive) notFound();
+  if (!drive) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

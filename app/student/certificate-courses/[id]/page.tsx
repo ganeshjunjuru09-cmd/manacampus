@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { certificateCourses } from '@/lib/student-data';
 
-export const metadata = { title: 'Course Details' };
-
-export function generateStaticParams() {
-  return certificateCourses.map((c) => ({ id: c.id }));
-}
-
-export default function CourseDetailPage({ params }: { params: { id: string } }) {
+export default function CourseDetailPage() {
+  const params = useParams<{ id: string }>();
   const course = certificateCourses.find((c) => c.id === params.id);
-  if (!course) notFound();
+  if (!course) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

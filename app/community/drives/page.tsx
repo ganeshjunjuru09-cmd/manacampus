@@ -1,13 +1,10 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { CommunityDrivesContent } from '@/components/home/community-drives-content';
 import { PageSection } from '@/components/shared/page-section';
 import { InfoBanner } from '@/components/shared/info-banner';
 import Link from 'next/link';
-
-export const metadata = {
-  title: 'Community Drives',
-  description: 'Blood drives, food drives, clothing drives, and community service drives across Andhra Pradesh.',
-};
 
 export default function CommunityDrivesPage() {
   return (

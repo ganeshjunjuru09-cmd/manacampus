@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { PageSection } from '@/components/shared/page-section';
 import { ResourceCard } from '@/components/shared/resource-card';
@@ -7,11 +9,6 @@ import { scholarships, jobListings } from '@/lib/mock-data';
 import { getOpportunities } from '@/lib/home-data';
 import { GraduationCap, BookOpen, FileText, Award, Scale, ClipboardList, Briefcase, Wrench } from 'lucide-react';
 import Link from 'next/link';
-
-export const metadata = {
-  title: 'Students',
-  description: 'Scholarships, admissions, exams, certificates, student rights, and more.',
-};
 
 const sectionNavItems = [
   { label: 'Scholarships', teluguLabel: 'వృత్తులు', href: '#scholarships' },

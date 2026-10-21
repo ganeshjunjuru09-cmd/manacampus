@@ -1,3 +1,5 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { PageSection } from '@/components/shared/page-section';
 import { DetailCard } from '@/components/shared/detail-card';
@@ -5,11 +7,6 @@ import { InfoBanner } from '@/components/shared/info-banner';
 import { SectionNav } from '@/components/shared/section-nav';
 import { bloodRequests } from '@/lib/mock-data';
 import Link from 'next/link';
-
-export const metadata = {
-  title: 'Blood Donation & Support',
-  description: 'Active blood requests, blood donation camps, and blood support resources.',
-};
 
 const sectionNavItems = [
   { label: 'Active Requests', teluguLabel: 'అభ్యర్థనలు', href: '#requests' },

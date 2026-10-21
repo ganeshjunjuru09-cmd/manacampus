@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { governmentSchemes } from '@/lib/student-data';
 
-export const metadata = { title: 'Government Scheme Details' };
-
-export function generateStaticParams() {
-  return governmentSchemes.map((s) => ({ id: s.id }));
-}
-
-export default function SchemeDetailPage({ params }: { params: { id: string } }) {
+export default function SchemeDetailPage() {
+  const params = useParams<{ id: string }>();
   const scheme = governmentSchemes.find((s) => s.id === params.id);
-  if (!scheme) notFound();
+  if (!scheme) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

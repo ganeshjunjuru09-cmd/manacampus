@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { PageSection } from '@/components/shared/page-section';
 import { ResourceCard } from '@/components/shared/resource-card';
@@ -6,11 +8,6 @@ import { SectionNav } from '@/components/shared/section-nav';
 import { bloodRequests, healthResources } from '@/lib/mock-data';
 import { getNearbyItems } from '@/lib/home-data';
 import { Droplet, Stethoscope, HeartPulse, Building2, Phone, AlertTriangle } from 'lucide-react';
-
-export const metadata = {
-  title: 'Health',
-  description: 'Blood support, medical camps, health resources, hospitals, and emergency resources.',
-};
 
 const sectionNavItems = [
   { label: 'Blood Support', teluguLabel: 'రక్త సహాయం', href: '#blood' },

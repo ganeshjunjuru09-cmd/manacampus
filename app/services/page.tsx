@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Landmark,
@@ -10,11 +12,6 @@ import {
   ArrowLeft,
   ChevronRight,
 } from 'lucide-react';
-
-export const metadata = {
-  title: 'Services',
-  description: 'Government and public services available on ManaCampus.',
-};
 
 const services = [
   { icon: Landmark, label: 'Government services', desc: 'Official portals, schemes, and how-to guides', href: '/government', tint: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },

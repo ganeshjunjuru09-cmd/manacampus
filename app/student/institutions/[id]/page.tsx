@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { institutions } from '@/lib/student-data';
 
-export const metadata = { title: 'Institution Profile' };
-
-export function generateStaticParams() {
-  return institutions.map((i) => ({ id: i.id }));
-}
-
-export default function InstitutionDetailPage({ params }: { params: { id: string } }) {
+export default function InstitutionDetailPage() {
+  const params = useParams<{ id: string }>();
   const inst = institutions.find((i) => i.id === params.id);
-  if (!inst) notFound();
+  if (!inst) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

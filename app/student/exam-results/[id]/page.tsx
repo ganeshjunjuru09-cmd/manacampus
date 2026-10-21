@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { examResults } from '@/lib/student-data';
 
-export const metadata = { title: 'Exam Result Details' };
-
-export function generateStaticParams() {
-  return examResults.map((r) => ({ id: r.id }));
-}
-
-export default function ExamResultDetailPage({ params }: { params: { id: string } }) {
+export default function ExamResultDetailPage() {
+  const params = useParams<{ id: string }>();
   const result = examResults.find((r) => r.id === params.id);
-  if (!result) notFound();
+  if (!result) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

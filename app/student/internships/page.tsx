@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { studentInternships } from '@/lib/student-data';
-
-export const metadata = { title: 'Internships' };
 
 export default function InternshipsPage() {
   const items: ListingItem[] = studentInternships.map((i) => ({

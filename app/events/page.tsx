@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   CalendarDays,
@@ -10,11 +12,6 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-
-export const metadata = {
-  title: 'Events',
-  description: 'Upcoming community events, camps, and drives.',
-};
 
 const events: { icon: LucideIcon; label: string; when: string; href: string; tint: string }[] = [
   { icon: HeartPulse, label: 'Free Medical Camp', when: 'September 28 · Gajuwaka, Visakhapatnam', href: '/services/medical-camps', tint: 'bg-teal-500/10 text-teal-600 dark:text-teal-400' },

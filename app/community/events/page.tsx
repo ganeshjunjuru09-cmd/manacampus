@@ -1,10 +1,7 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { CommunityEventsContent } from '@/components/home/community-events-content';
-
-export const metadata = {
-  title: 'Community Events',
-  description: 'Upcoming community events, workshops, and activities across Andhra Pradesh.',
-};
 
 export default function CommunityEventsPage() {
   return (

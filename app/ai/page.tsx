@@ -1,9 +1,6 @@
-import { RoutePlaceholder } from '@/components/layout/route-placeholder';
+'use client';
 
-export const metadata = {
-  title: 'LokaCore',
-  description: 'Ask LokaCore — your AI assistant for civic questions.',
-};
+import { RoutePlaceholder } from '@/components/layout/route-placeholder';
 
 export default function AiPage() {
   return (

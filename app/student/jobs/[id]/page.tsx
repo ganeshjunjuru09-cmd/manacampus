@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { studentJobs } from '@/lib/student-data';
 
-export const metadata = { title: 'Job Details' };
-
-export function generateStaticParams() {
-  return studentJobs.map((j) => ({ id: j.id }));
-}
-
-export default function JobDetailPage({ params }: { params: { id: string } }) {
+export default function JobDetailPage() {
+  const params = useParams<{ id: string }>();
   const job = studentJobs.find((j) => j.id === params.id);
-  if (!job) notFound();
+  if (!job) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

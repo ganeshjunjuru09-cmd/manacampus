@@ -1,11 +1,8 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { SectionNav } from '@/components/shared/section-nav';
 import { DiscoverContent } from '@/components/home/discover-content';
-
-export const metadata = {
-  title: 'Discover',
-  description: 'Explore services, resources, updates, events, and more on ManaCampus.',
-};
 
 const sectionNavItems = [
   { label: 'Nearby', teluguLabel: 'సమీపం', href: '#nearby' },

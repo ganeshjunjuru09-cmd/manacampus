@@ -1,10 +1,7 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { OrganizationsContent } from '@/components/home/organizations-content';
-
-export const metadata = {
-  title: 'Organizations',
-  description: 'NGOs, trusts, hospitals, educational institutions, and community organizations.',
-};
 
 export default function OrganizationsPage() {
   return (

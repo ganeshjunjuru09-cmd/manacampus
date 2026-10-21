@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   LifeBuoy,
@@ -11,11 +13,6 @@ import {
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react';
-
-export const metadata = {
-  title: 'Help',
-  description: 'Find help, request help, emergency resources, blood support, and more.',
-};
 
 const helpCategories: { icon: LucideIcon; label: string; desc: string; href: string; tint: string }[] = [
   { icon: Droplet, label: 'Blood Support', desc: 'Find donors or request blood urgently', href: '/services/blood-donation', tint: 'text-rose-600 bg-rose-500/10' },

@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { cetExams } from '@/lib/student-data';
-
-export const metadata = { title: 'Exams & CETs' };
 
 export default function ExamsCETsPage() {
   const items: ListingItem[] = cetExams.map((c) => ({

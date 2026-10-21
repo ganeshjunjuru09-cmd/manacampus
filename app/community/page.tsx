@@ -1,7 +1,4 @@
-export const metadata = {
-  title: 'Community',
-  description: 'Events, Annadanam, community drives, blood drives, medical camps, and social initiatives.',
-};
+'use client';
 
 export default function CommunityPage() {
   return null;

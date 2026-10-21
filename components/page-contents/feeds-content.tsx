@@ -374,7 +374,7 @@ export function FeedsPageContent() {
     if (refreshing) return;
     setRefreshing(true);
     setLoading(true);
-    if (scrollRef.current) scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollRef.current) scrollRef.current.scrollTo({ top: 0 });
     setRefreshKey((k) => k + 1);
     setTimeout(() => {
       setLoading(false);
@@ -400,9 +400,9 @@ export function FeedsPageContent() {
           if (!scrollEl) return;
           const panel = scrollEl.querySelector(`[data-feed-index="${idx}"]`) as HTMLElement;
           if (panel) {
-            panel.scrollIntoView({ behavior: 'smooth' });
+            panel.scrollIntoView();
             setHighlightId(feedId);
-            setTimeout(() => setHighlightId(null), 1600);
+            setTimeout(() => setHighlightId(null), 800);
           }
         });
       });

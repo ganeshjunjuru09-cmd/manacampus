@@ -1,13 +1,10 @@
+'use client';
+
 import { ServiceHero } from '@/components/shared/service-hero';
 import { AnimalWelfareContent } from '@/components/home/animal-welfare-content';
 import { PageSection } from '@/components/shared/page-section';
 import { InfoBanner } from '@/components/shared/info-banner';
 import { SectionNav } from '@/components/shared/section-nav';
-
-export const metadata = {
-  title: 'Animal Welfare',
-  description: 'Animal rescue, adoption, lost & found, and animal welfare organizations in Andhra Pradesh.',
-};
 
 const sectionNavItems = [
   { label: 'Rescue', teluguLabel: 'రెస్క్యూ', href: '#rescue' },

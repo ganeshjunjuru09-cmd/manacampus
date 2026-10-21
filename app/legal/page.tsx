@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { PageSection } from '@/components/shared/page-section';
 import { ResourceCard } from '@/components/shared/resource-card';
@@ -5,11 +7,6 @@ import { InfoBanner } from '@/components/shared/info-banner';
 import { SectionNav } from '@/components/shared/section-nav';
 import { legalResources } from '@/lib/mock-data';
 import { Scale, FileText, ShieldQuestion, GraduationCap, Users, Landmark } from 'lucide-react';
-
-export const metadata = {
-  title: 'Legal',
-  description: 'Legal information, consumer rights, RTI, legal aid, and civic rights.',
-};
 
 const sectionNavItems = [
   { label: 'Information', teluguLabel: 'సమాచారం', href: '#information' },

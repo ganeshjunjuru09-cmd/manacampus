@@ -1,16 +1,12 @@
-import { notFound } from 'next/navigation';
+'use client';
+import { useParams } from 'next/navigation';
 import { ItemDetail } from '@/components/shared/item-detail';
 import { bookResources } from '@/lib/student-data';
 
-export const metadata = { title: 'Book / Resource Details' };
-
-export function generateStaticParams() {
-  return bookResources.map((b) => ({ id: b.id }));
-}
-
-export default function BookDetailPage({ params }: { params: { id: string } }) {
+export default function BookDetailPage() {
+  const params = useParams<{ id: string }>();
   const book = bookResources.find((b) => b.id === params.id);
-  if (!book) notFound();
+  if (!book) return <div className="p-4 text-center text-muted-foreground">Not found</div>;
 
   return (
     <ItemDetail

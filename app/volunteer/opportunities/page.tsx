@@ -1,7 +1,7 @@
+'use client';
+
 import { CategoryListing, type ListingItem } from '@/components/shared/category-listing';
 import { volunteerOpportunities } from '@/lib/volunteer-data';
-
-export const metadata = { title: 'Volunteer Opportunities' };
 
 export default function VolunteerOpportunitiesPage() {
   const items: ListingItem[] = volunteerOpportunities.map((v) => ({

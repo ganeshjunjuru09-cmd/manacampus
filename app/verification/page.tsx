@@ -1,10 +1,7 @@
+'use client';
+
 import Link from 'next/link';
 import { ShieldCheck, BadgeCheck, Building2, FileSearch, Eye, RefreshCw } from 'lucide-react';
-
-export const metadata = {
-  title: 'Verification',
-  description: 'How ManaCampus verifies information and organizations.',
-};
 
 const steps = [
   {

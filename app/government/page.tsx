@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/layout/page-header';
 import { PageSection } from '@/components/shared/page-section';
 import { ResourceCard } from '@/components/shared/resource-card';
@@ -6,11 +8,6 @@ import { SectionNav } from '@/components/shared/section-nav';
 import { governmentServices } from '@/lib/mock-data';
 import { getFeedItems } from '@/lib/home-data';
 import { Landmark, FileText, ClipboardList, Building2 } from 'lucide-react';
-
-export const metadata = {
-  title: 'Government',
-  description: 'Government schemes, benefits, certificates, public services, and official portals.',
-};
 
 const sectionNavItems = [
   { label: 'Schemes', teluguLabel: 'పథకాలు', href: '#schemes' },
