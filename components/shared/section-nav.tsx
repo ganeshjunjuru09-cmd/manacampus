@@ -16,12 +16,12 @@ export function SectionNav({ items, className }: SectionNavProps) {
         <Link
           key={item.href}
           href={item.href}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-foreground/80 shadow-xs transition-all hover:border-primary/30 hover:bg-primary/5 hover:text-primary hover:shadow-sm"
         >
           {item.icon}
           <span>{item.label}</span>
           {item.teluguLabel && (
-            <span className="font-telugu text-xs text-muted-foreground/70">
+            <span className="font-telugu text-xs text-muted-foreground/60">
               {item.teluguLabel}
             </span>
           )}

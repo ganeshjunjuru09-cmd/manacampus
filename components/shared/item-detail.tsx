@@ -46,19 +46,19 @@ export function ItemDetail({
   children,
 }: ItemDetailProps) {
   return (
-    <div className="mx-auto max-w-screen-xl px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top,0px))] sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-screen-xl px-4 pb-6 pt-[max(1rem,env(safe-area-inset-top,0px))] sm:px-6 lg:px-8">
       <Link
         href={backHref}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-primary"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" />
         {backLabel}
       </Link>
 
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:p-6">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-7">
         <div className="flex items-center gap-2">
           {badge && (
-            <span className="rounded bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+            <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold text-muted-foreground">
               {badge}
             </span>
           )}
@@ -66,20 +66,20 @@ export function ItemDetail({
         </div>
 
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {title}
           </h1>
           {teluguTitle && (
-            <p className="mt-1 font-telugu text-sm text-primary/70">{teluguTitle}</p>
+            <p className="mt-1 font-telugu text-sm text-primary/60">{teluguTitle}</p>
           )}
         </div>
 
         {description && (
-          <p className="text-sm text-muted-foreground sm:text-base">{description}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
         )}
 
         {(location || date || phone) && (
-          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-5 gap-y-2.5 border-y border-border/60 py-3 text-xs text-muted-foreground">
             {location && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -104,8 +104,8 @@ export function ItemDetail({
         {fields && fields.length > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {fields.map((field) => (
-              <div key={field.label} className="rounded-lg border border-border bg-background/50 p-3">
-                <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+              <div key={field.label} className="rounded-lg border border-border/60 bg-muted/30 p-3.5">
+                <p className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground/80">
                   {field.label}
                 </p>
                 <p className="mt-1 text-sm font-medium text-foreground">{field.value}</p>
@@ -115,14 +115,14 @@ export function ItemDetail({
         )}
 
         {listFields && listFields.length > 0 && (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             {listFields.map((list) => (
               <div key={list.label}>
-                <h3 className="mb-2 text-sm font-semibold text-foreground">{list.label}</h3>
-                <ul className="flex flex-col gap-1.5">
+                <h3 className="mb-2.5 text-sm font-semibold text-foreground">{list.label}</h3>
+                <ul className="flex flex-col gap-2">
                   {list.items.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary/60" />
+                    <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary/50" />
                       {item}
                     </li>
                   ))}
@@ -135,11 +135,11 @@ export function ItemDetail({
         {children}
 
         {(officialUrl || actionHref) && (
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2.5">
             {actionHref && (
               <Link
                 href={actionHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md active:scale-[0.98]"
               >
                 {actionLabel}
                 <ExternalLink className="h-4 w-4" />
@@ -150,7 +150,7 @@ export function ItemDetail({
                 href={officialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/30"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:border-primary/30 hover:shadow-sm active:scale-[0.98]"
               >
                 Official Website
                 <ExternalLink className="h-4 w-4" />
