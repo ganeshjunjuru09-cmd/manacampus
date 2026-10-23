@@ -131,7 +131,7 @@ export default function AdminLoginPage() {
 
         <div className="mt-4 rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-center">
           <p className="text-[11px] text-slate-400">
-            Demo credentials: <span className="font-semibold text-slate-300">admin</span> / <span className="font-semibold text-slate-300">Admin@2026</span> (2FA disabled for demo)
+            Access is restricted to authorized administrators only
           </p>
         </div>
       </div>

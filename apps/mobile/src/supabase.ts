@@ -1,8 +1,16 @@
 import * as SecureStore from 'expo-secure-store';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 
-const SUPABASE_URL = 'https://dshrzotiodyqifnwbqfq.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzaHJ6b3Rpb2R5cWlmbndicWZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzE0MDksImV4cCI6MjEwNzkwNzQwOX0.GCXOdSrUaQ2cAIUAm6wDDL8U7zue3rZQV3zvlxA8eL8';
+const SUPABASE_URL = Constants.expoConfig?.extra?.supabaseUrl ?? process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+const SUPABASE_ANON_KEY = Constants.expoConfig?.extra?.supabaseAnonKey ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  console.warn(
+    'Missing Supabase configuration. Set supabaseUrl and supabaseAnonKey in app.json extra, ' +
+    'or set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY environment variables.'
+  );
+}
 
 let client: SupabaseClient | null = null;
 

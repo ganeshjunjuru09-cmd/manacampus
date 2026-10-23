@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { handleCors, jsonWithCors } from '@/lib/cors';
+import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 type DynamicQueryBuilder = {
   eq(column: string, value: string): DynamicQueryBuilder;
@@ -8,14 +8,18 @@ type DynamicQueryBuilder = {
   limit(count: number): DynamicQueryBuilder;
 } & PromiseLike<{ data: Record<string, unknown>[] | null; error: { message: string } | null }>;
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
-
-function getServerClient() {
-  return createClient(supabaseUrl, supabaseServiceKey, {
-    auth: { persistSession: false },
-  });
-}
+// Allowlist of tables that can be accessed through the dynamic API route
+const ALLOWED_TABLES = new Set([
+  'posts', 'comments', 'colleges', 'institutes', 'universities',
+  'scholarships', 'student_jobs', 'student_internships', 'admissions',
+  'certificate_courses', 'cet_exams', 'exam_results', 'government_schemes',
+  'community_events', 'community_drives', 'donation_drives', 'medical_camps',
+  'volunteer_opportunities', 'organizations', 'animal_welfare_orgs',
+  'animal_rescue_cases', 'health_resources', 'legal_resources',
+  'emergency_resources', 'book_resources', 'institution_courses',
+  'institution_details', 'institution_facilities', 'institution_fees',
+  'institution_management', 'smart_updates', 'home_features', 'frontend_config',
+]);
 
 export async function GET(
   req: NextRequest,
@@ -24,7 +28,7 @@ export async function GET(
   const cors = handleCors(req);
   if (cors) return cors;
 
-  const supabase = getServerClient();
+  const supabase = getSupabaseServerClient();
 
   // Look up the route configuration
   const { data: routeConfig, error: configError } = await supabase
@@ -47,6 +51,11 @@ export async function GET(
     if (!authHeader) {
       return jsonWithCors(req, { error: 'Authentication required' }, 401);
     }
+  }
+
+  // Validate the source table is in the allowlist
+  if (!ALLOWED_TABLES.has(routeConfig.source_table)) {
+    return jsonWithCors(req, { error: 'Table not allowed through dynamic API' }, 403);
   }
 
   // Build and execute the query based on query_type
@@ -126,7 +135,7 @@ export async function POST(
   const cors = handleCors(req);
   if (cors) return cors;
 
-  const supabase = getServerClient();
+  const supabase = getSupabaseServerClient();
   const { data: routeConfig, error: configError } = await supabase
     .from('api_routes')
     .select('*')
@@ -143,6 +152,9 @@ export async function POST(
   if (routeConfig.requires_auth) {
     const authHeader = req.headers.get('authorization');
     if (!authHeader) return jsonWithCors(req, { error: 'Authentication required' }, 401);
+  }
+  if (!ALLOWED_TABLES.has(routeConfig.source_table)) {
+    return jsonWithCors(req, { error: 'Table not allowed through dynamic API' }, 403);
   }
 
   let body: Record<string, unknown> = {};
@@ -166,7 +178,7 @@ export async function PUT(
   const cors = handleCors(req);
   if (cors) return cors;
 
-  const supabase = getServerClient();
+  const supabase = getSupabaseServerClient();
   const { data: routeConfig, error: configError } = await supabase
     .from('api_routes')
     .select('*')
@@ -179,6 +191,9 @@ export async function PUT(
   }
   if (!routeConfig.is_active) {
     return jsonWithCors(req, { error: `API route "${params.path}" is disabled` }, 403);
+  }
+  if (!ALLOWED_TABLES.has(routeConfig.source_table)) {
+    return jsonWithCors(req, { error: 'Table not allowed through dynamic API' }, 403);
   }
 
   let body: Record<string, unknown> = {};
@@ -198,7 +213,7 @@ export async function DELETE(
   const cors = handleCors(req);
   if (cors) return cors;
 
-  const supabase = getServerClient();
+  const supabase = getSupabaseServerClient();
   const { data: routeConfig, error: configError } = await supabase
     .from('api_routes')
     .select('*')
@@ -211,6 +226,9 @@ export async function DELETE(
   }
   if (!routeConfig.is_active) {
     return jsonWithCors(req, { error: `API route "${params.path}" is disabled` }, 403);
+  }
+  if (!ALLOWED_TABLES.has(routeConfig.source_table)) {
+    return jsonWithCors(req, { error: 'Table not allowed through dynamic API' }, 403);
   }
 
   const url = new URL(req.url);

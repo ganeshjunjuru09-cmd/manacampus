@@ -1,7 +1,5 @@
 /** @type {import('next').NextConfig} */
 
-// When building for Android (static export), set NEXT_ANDROID=1
-// Normal `next build` for Netlify web deployment is unchanged.
 const isAndroid = process.env.NEXT_ANDROID === '1';
 
 const nextConfig = {
@@ -17,24 +15,15 @@ const nextConfig = {
     workerThreads: false,
   },
   webpack: (config, { isServer }) => {
-    config.cache = false;
-    config.snapshot = {
-      ...(config.snapshot || {}),
-      managedPaths: [],
-      immutablePaths: [],
-    };
-    config.resolve = {
-      ...config.resolve,
-      cacheWithContext: false,
-    };
-    // Limit parallelism to reduce concurrent readdir syscalls
+    // This sandboxed environment hits EAGAIN on concurrent readdir calls.
+    // The patch-fs-readdir.js script retries those, but we also limit
+    // parallelism to reduce concurrent fs operations.
     config.parallelism = 1;
+    // Keep filesystem cache enabled for faster rebuilds (was previously disabled).
     return config;
   },
   ...(isAndroid && {
     output: 'export',
-    // Static export: trailing slash so asset paths resolve correctly
-    // when loaded from file:// inside Capacitor's WebView.
     trailingSlash: true,
   }),
 };

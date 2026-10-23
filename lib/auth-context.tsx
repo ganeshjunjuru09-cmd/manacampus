@@ -130,6 +130,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sendOtp = useCallback(
     async (mobile: string) => {
       setPendingMobile(mobile);
+      try {
+        await fetch('/api/auth/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: mobile }),
+        });
+      } catch {
+      }
     },
     []
   );
@@ -139,27 +147,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!pendingMobile) return false;
       if (!/^\d{6}$/.test(code)) return false;
 
-      const supabase = getSupabaseBrowserClient();
-      const { data, error } = await supabase
-        .from('otps')
-        .select('id, code, expires_at')
-        .eq('identifier', pendingMobile)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      try {
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: pendingMobile, code }),
+        });
 
-      if (error || !data) return false;
-      if (data.code !== code) return false;
-      if (new Date(data.expires_at) < new Date()) return false;
+        if (!res.ok) return false;
 
-      // Look up existing profile by mobile
-      const { data: existing } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('mobile', pendingMobile)
-        .maybeSingle();
+        const data = await res.json();
+        if (!data.success) return false;
 
-      const profile = existing ? profileFromRow(existing as Record<string, unknown>) : null;
+        const profile = data.profile ? profileFromRow(data.profile as Record<string, unknown>) : null;
 
       const next: AuthState = {
         ...defaultState,
@@ -171,6 +171,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       persist(next);
       return true;
+      } catch {
+        return false;
+      }
     },
     [pendingMobile, persist]
   );
@@ -222,29 +225,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       persist(next);
 
-      // Persist to database
-      const supabase = getSupabaseBrowserClient();
-      supabase.from('user_profiles').upsert({
-        user_id: userId,
-        mobile: state.mobileNumber,
-        email: profile.email || null,
-        full_name: profile.fullName,
-        photo_url: profile.photoUrl || null,
-        role: profile.role,
-        provider: 'otp',
-        education: profile.education || null,
-        college: profile.college || null,
-        course: profile.course || null,
-        skills: profile.skills || null,
-        volunteer_interests: profile.volunteerInterests || null,
-        availability: profile.availability || null,
-        date_of_birth: profile.dateOfBirth || null,
-        gender: profile.gender || null,
-        preferred_language: profile.preferredLanguage,
-        city: profile.city || null,
-        state: profile.state || null,
-        bio: profile.bio || null,
-      }).then();
+      fetch('/api/profile/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: userId,
+          mobile: state.mobileNumber,
+          email: profile.email || null,
+          full_name: profile.fullName,
+          photo_url: profile.photoUrl || null,
+          role: profile.role,
+          provider: 'otp',
+          education: profile.education || null,
+          college: profile.college || null,
+          course: profile.course || null,
+          skills: profile.skills || null,
+          volunteer_interests: profile.volunteerInterests || null,
+          availability: profile.availability || null,
+          date_of_birth: profile.dateOfBirth || null,
+          gender: profile.gender || null,
+          preferred_language: profile.preferredLanguage,
+          city: profile.city || null,
+          state: profile.state || null,
+          bio: profile.bio || null,
+        }),
+      }).catch(() => {});
     },
     [state, persist]
   );

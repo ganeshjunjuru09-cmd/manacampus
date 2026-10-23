@@ -85,9 +85,15 @@ export async function searchPosts(params: PostSearchParams): Promise<DbResult<Po
       query = query.eq('is_trending', params.isTrending);
     }
     if (params.query) {
-      query = query.or(
-        `title.ilike.%${params.query}%,content.ilike.%${params.query}%,category_label.ilike.%${params.query}%`
-      );
+      const sanitized = params.query
+        .replace(/[%_\\,()*]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (sanitized) {
+        query = query.or(
+          `title.ilike.%${sanitized}%,content.ilike.%${sanitized}%,category_label.ilike.%${sanitized}%`
+        );
+      }
     }
 
     query = query.order('published_date', { ascending: false });
