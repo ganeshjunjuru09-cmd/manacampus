@@ -463,7 +463,7 @@ function ReviewsTab({ inst }: { inst: InstitutionProfile }) {
           <li>• Reviews reflect individual student experiences, not established facts.</li>
           <li>• Do not share personal information about yourself or others.</li>
           <li>• Report inaccurate or abusive reviews using the Report button.</li>
-          <li>• "Verified Student" status is only shown when the platform can verify enrollment.</li>
+          <li>• &quot;Verified Student&quot; status is only shown when the platform can verify enrollment.</li>
         </ul>
       </div>
     </Section>

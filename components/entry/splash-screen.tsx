@@ -42,8 +42,9 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       }
     }, SPLASH_DURATION);
 
+    const activeTimers = timers.current;
     return () => {
-      timers.current.forEach((t) => clearTimeout(t));
+      activeTimers.forEach((t) => clearTimeout(t));
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, [onDone]);

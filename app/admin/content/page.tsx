@@ -337,7 +337,7 @@ export default function AdminContentPage() {
       ) : filtered.length === 0 ? (
         <div className="py-20 text-center">
           <FileText className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm text-slate-400">No {config.label.toLowerCase()} found. Click "Add" to create one.</p>
+          <p className="text-sm text-slate-400">No {config.label.toLowerCase()} found. Click &quot;Add&quot; to create one.</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">

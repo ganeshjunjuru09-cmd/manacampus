@@ -2,6 +2,12 @@ import { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { handleCors, jsonWithCors } from '@/lib/cors';
 
+type DynamicQueryBuilder = {
+  eq(column: string, value: string): DynamicQueryBuilder;
+  order(column: string, options?: { ascending?: boolean }): DynamicQueryBuilder;
+  limit(count: number): DynamicQueryBuilder;
+} & PromiseLike<{ data: Record<string, unknown>[] | null; error: { message: string } | null }>;
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
@@ -66,7 +72,8 @@ export async function GET(
       .select(col)
       .limit(routeConfig.limit_count ?? 100);
     if (error) return jsonWithCors(req, { error: error.message }, 500);
-    const distinct = Array.from(new Set((data ?? []).map((r: Record<string, unknown>) => r[col])));
+    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    const distinct = Array.from(new Set(rows.map((r) => r[col] as string)));
     return jsonWithCors(req, { route: params.path, count: distinct.length, data: distinct });
   }
 
@@ -84,7 +91,7 @@ export async function GET(
 
   // Select with filters (supports ?column=value query params)
   if (queryType === 'select_filtered') {
-    let query = supabase.from(routeConfig.source_table).select(columns);
+    let query = supabase.from(routeConfig.source_table).select(columns) as unknown as DynamicQueryBuilder;
     const filterCols = routeConfig.columns?.length ? routeConfig.columns : [];
     for (const col of filterCols) {
       const val = url.searchParams.get(col);

@@ -99,7 +99,7 @@ export default function AdminFrontendPage() {
       setSeeded(false);
     }
     setLoading(false);
-  }, [supabase, showToast]);
+  }, [supabase]);
 
   useEffect(() => {
     fetchConfigs();

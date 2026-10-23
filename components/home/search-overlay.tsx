@@ -123,7 +123,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
           ) : (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Search className="h-12 w-12 text-slate-200" />
-              <p className="mt-4 text-sm font-medium text-slate-500">No results for "{query}"</p>
+              <p className="mt-4 text-sm font-medium text-slate-500">No results for &quot;{query}&quot;</p>
               <p className="mt-1 text-xs text-slate-400">Try a different term or browse the categories below.</p>
             </div>
           )

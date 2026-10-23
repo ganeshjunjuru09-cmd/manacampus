@@ -42,6 +42,7 @@ export function SwipeNavWrapper({ children }: SwipeNavWrapperProps) {
   const touchStartY = useRef<number | null>(null);
   const isSwiping = useRef(false);
   const lastDragOffset = useRef(0);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   const currentTabIndex = mainTabs.indexOf(pathname);
 
@@ -59,20 +60,28 @@ export function SwipeNavWrapper({ children }: SwipeNavWrapperProps) {
   }, [pathname, currentTabIndex]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const el = containerRef.current;
-    const measure = () => {
-      setContainerWidth(el.offsetWidth);
-      if (!mountedRef.current) {
-        mountedRef.current = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => setMounted(true)));
-      }
+    if (currentTabIndex === -1) return;
+    // Defer to next frame so the ref is attached after React commits the pager div
+    const raf = requestAnimationFrame(() => {
+      if (!containerRef.current) return;
+      const el = containerRef.current;
+      const measure = () => {
+        setContainerWidth(el.offsetWidth);
+        if (!mountedRef.current) {
+          mountedRef.current = true;
+          requestAnimationFrame(() => requestAnimationFrame(() => setMounted(true)));
+        }
+      };
+      measure();
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      cleanupRef.current = () => ro.disconnect();
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      cleanupRef.current?.();
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  }, [currentTabIndex]);
 
   useEffect(() => {
     if (targetTab !== null && pathname === mainTabs[targetTab]) {

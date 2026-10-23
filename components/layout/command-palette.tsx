@@ -259,7 +259,7 @@ export function CommandPalette() {
             <div className="ls-cmdk-empty">
               <Search className="h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm font-medium text-muted-foreground mt-3">
-                No results for "{query}"
+                No results for &quot;{query}&quot;
               </p>
               <p className="text-xs text-muted-foreground/70 mt-1">
                 Try a different term or browse categories below.
@@ -399,7 +399,7 @@ export function CommandPalette() {
               >
                 <Search className="h-4 w-4 shrink-0 text-primary" />
                 <span className="ls-cmdk-item-text">
-                  <span className="font-medium">Search for "{query}"</span>
+                  <span className="font-medium">Search for &quot;{query}&quot;</span>
                   <span className="ls-cmdk-item-desc">View all results on the search page</span>
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />

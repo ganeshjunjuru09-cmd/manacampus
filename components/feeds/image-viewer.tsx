@@ -92,6 +92,16 @@ export function ImageViewer({ src, alt, open, onClose }: ImageViewerProps) {
     }
   }, [open]);
 
+  const doClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setVisible(false);
+    setTimeout(() => {
+      closingRef.current = false;
+      onClose();
+    }, 280);
+  }, [onClose]);
+
   // History + body scroll lock
   useEffect(() => {
     if (!open) return;
@@ -110,17 +120,7 @@ export function ImageViewer({ src, alt, open, onClose }: ImageViewerProps) {
       window.removeEventListener('popstate', handlePopState);
       document.body.style.overflow = '';
     };
-  }, [open]);
-
-  const doClose = useCallback(() => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setVisible(false);
-    setTimeout(() => {
-      closingRef.current = false;
-      onClose();
-    }, 280);
-  }, [onClose]);
+  }, [open, doClose]);
 
   const closeViewer = useCallback(() => {
     if (historyEntryRef.current) {

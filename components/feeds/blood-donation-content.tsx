@@ -19,7 +19,6 @@ export function BloodDonationContent({ post }: BloodDonationContentProps) {
   const [perksExpanded, setPerksExpanded] = useState(false);
 
   const blood = post.blood;
-  if (!blood) return null;
 
   const handleDonateClick = useCallback(() => {
     hapticLight();
@@ -37,6 +36,8 @@ export function BloodDonationContent({ post }: BloodDonationContentProps) {
     hapticLight();
     openShare(post);
   }, [openShare, post]);
+
+  if (!blood) return null;
 
   return (
     <div className="ls-blood-compact">
