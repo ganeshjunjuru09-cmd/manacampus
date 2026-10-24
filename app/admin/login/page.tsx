@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/lib/admin-auth-context';
 import { toast } from 'sonner';
-import { Loader2, ShieldCheck, Lock, User, KeyRound } from 'lucide-react';
+import { Loader2, ShieldCheck, Lock, User, KeyRound, ArrowRight } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -25,123 +25,113 @@ export default function AdminLoginPage() {
       toast.success('Welcome back, ' + username.trim());
       router.push('/admin');
     } else {
-      const msg = result.error ?? 'Login failed';
-      setError(msg);
-      toast.error(msg);
+      const message = result.error ?? 'Login failed';
+      setError(message);
+      toast.error(message);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 shadow-lg shadow-blue-600/30">
-            <ShieldCheck className="h-8 w-8 text-white" />
+    <main className="grid min-h-dvh w-full bg-slate-950 text-white lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]">
+      <section className="relative hidden min-h-dvh overflow-hidden bg-[#083c3b] px-10 py-12 lg:flex lg:flex-col lg:justify-between xl:px-20">
+        <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-teal-300/20 blur-3xl" />
+        <div className="absolute -bottom-40 left-10 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+            <ShieldCheck className="h-6 w-6 text-teal-200" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Secure portal access requires authentication
+          <span className="text-sm font-bold tracking-[0.24em] text-white/80">MANACAMPUS</span>
+        </div>
+        <div className="relative max-w-xl">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-teal-200">Operations centre</p>
+          <h1 className="max-w-2xl text-5xl font-semibold leading-[1.05] tracking-tight xl:text-7xl">
+            Keep every helpful connection moving.
+          </h1>
+          <p className="mt-7 max-w-lg text-base leading-7 text-white/65">
+            Manage trusted information, community resources, and the people who keep ManaCampus useful every day.
           </p>
         </div>
+        <p className="relative text-xs text-white/45">Private workspace for authorized administrators.</p>
+      </section>
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 shadow-xl backdrop-blur-sm"
-        >
-          <div className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Username
-              </label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+      <section className="flex min-h-dvh items-center bg-slate-950 px-6 py-10 sm:px-12 lg:px-16 xl:px-24">
+        <div className="w-full max-w-md">
+          <div className="mb-10 lg:hidden">
+            <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/20">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <p className="text-xs font-bold tracking-[0.24em] text-teal-300">MANACAMPUS</p>
+          </div>
+
+          <div className="mb-10">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-teal-300">Secure sign in</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Welcome back.</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-400">Use your administrator credentials to continue.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold text-slate-300">Username</span>
+              <span className="relative block">
+                <User className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(event) => setUsername(event.target.value)}
                   required
                   autoComplete="username"
-                  className="w-full rounded-lg border border-slate-600 bg-slate-900/60 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  placeholder="admin"
+                  placeholder="Your username"
+                  className="w-full border-0 border-b border-slate-700 bg-transparent py-3 pl-7 pr-2 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-teal-300"
                 />
-              </div>
-            </div>
+              </span>
+            </label>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold text-slate-300">Password</span>
+              <span className="relative block">
+                <Lock className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-lg border border-slate-600 bg-slate-900/60 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  placeholder="Enter your password"
+                  placeholder="Your password"
+                  className="w-full border-0 border-b border-slate-700 bg-transparent py-3 pl-7 pr-2 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-teal-300"
                 />
-              </div>
-            </div>
+              </span>
+            </label>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                2FA Code (Authenticator App)
-              </label>
-              <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold text-slate-300">Authenticator code <span className="font-normal text-slate-500">(if enabled)</span></span>
+              <span className="relative block">
+                <KeyRound className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   maxLength={6}
-                  className="w-full rounded-lg border border-slate-600 bg-slate-900/60 py-2.5 pl-10 pr-3 text-sm tracking-[0.3em] text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   placeholder="000000"
+                  className="w-full border-0 border-b border-slate-700 bg-transparent py-3 pl-7 pr-2 text-sm tracking-[0.3em] text-white outline-none transition placeholder:text-slate-600 focus:border-teal-300"
                 />
-              </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                Enter the 6-digit code from your authenticator app (if 2FA is enabled)
-              </p>
-            </div>
-          </div>
+              </span>
+            </label>
 
-          {error && (
-            <div className="mt-4 rounded-lg border border-red-800/50 bg-red-900/30 px-3 py-2.5 text-sm text-red-300">
-              {error}
-            </div>
-          )}
+            {error && <p className="text-sm leading-5 text-red-300">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Verifying...
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="h-4 w-4" />
-                Sign In Securely
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-4 rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-center">
-          <p className="text-[11px] text-slate-400">
-            Demo credentials: <span className="font-mono font-semibold text-slate-300">admin</span> / <span className="font-mono font-semibold text-slate-300">Admin@2026</span>
-          </p>
-          <p className="mt-1 text-[10px] text-slate-500">
-            2FA is disabled for the demo account — leave the code field empty
-          </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group flex w-full items-center justify-between border-b border-teal-300 py-4 text-sm font-semibold text-white transition hover:border-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span>{loading ? 'Verifying access' : 'Continue securely'}</span>
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
+            </button>
+          </form>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

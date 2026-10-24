@@ -156,7 +156,7 @@ export default function RootLayout({
                 <div className="flex min-h-dvh flex-col">
                   <MobileNav />
                   <MainPaddingAdjuster />
-                  <main id="main-content" className="flex-1">
+                  <main id="main-content" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                     <PullToRefreshWrapper>
                       <SwipeNavWrapper>
                         {children}

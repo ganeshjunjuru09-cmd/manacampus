@@ -200,24 +200,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!demoNumbers.includes(mobile)) return false;
 
       try {
-        const supabase = getSupabaseBrowserClient();
-        const { data: existingProfile } = await supabase
-          .from('user_profiles')
-          .select('*')
-          .eq('mobile', mobile)
-          .maybeSingle();
-
-        const profile = existingProfile
-          ? profileFromRow(existingProfile as Record<string, unknown>)
-          : null;
-
         const next: AuthState = {
           ...defaultState,
-          status: profile ? 'profile-complete' : 'otp-verified',
+          status: 'otp-verified',
           mobileNumber: mobile,
           mobileVerified: true,
-          emailVerified: profile?.email ? Boolean(profile.email) : false,
-          profile,
+          emailVerified: false,
+          profile: null,
         };
         persist(next);
         return true;
