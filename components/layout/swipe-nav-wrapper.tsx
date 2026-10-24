@@ -141,7 +141,6 @@ export function SwipeNavWrapper({ children }: SwipeNavWrapperProps) {
 
   const trackStyle: React.CSSProperties = {
     width: containerWidth > 0 ? `${trackWidth}px` : '100%',
-    height: '100%',
     transform: containerWidth > 0 ? `translateX(${translateX}px)` : 'translateX(0)',
     transition: [
       mounted && (isAnimating || isSettled || (!isDragging && targetTab !== null))

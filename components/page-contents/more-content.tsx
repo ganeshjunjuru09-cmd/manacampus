@@ -53,7 +53,7 @@ const allFeatures: MenuItem[] = [
 
 export function MorePageContent() {
   return (
-    <div className="h-full overflow-y-auto bg-background pb-24 -webkit-overflow-scrolling-touch">
+    <div className="bg-background pb-24">
       <div
         className="px-4 py-4 border-b border-border sticky top-0 bg-background z-10"
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}

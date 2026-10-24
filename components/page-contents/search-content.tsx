@@ -26,7 +26,7 @@ export function SearchPageContent() {
     : [];
 
   return (
-    <div className="flex h-full flex-col bg-background">
+    <div className="flex flex-col bg-background">
       <div
         className="flex items-center gap-3 px-4 border-b border-border sticky top-0 bg-background z-10"
         style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top, 0px))', paddingBottom: '0.75rem' }}
@@ -63,7 +63,7 @@ export function SearchPageContent() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-4">
+      <div className="px-4 py-4 pb-4">
         {query.trim() ? (
           results.length > 0 ? (
             <div className="space-y-1">
