@@ -16,6 +16,9 @@ import {
   Building2,
   Calculator,
   TrendingUp,
+  HeartPulse,
+  HandHeart,
+  Scale,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -35,7 +38,7 @@ const categories: CategoryCard[] = [
   { id: 'internships', label: 'Internships', href: '/student/internships', icon: GraduationCap, color: '#0879E8', bgColor: '#0879E80F' },
   { id: 'colleges', label: 'Colleges & Courses', href: '/student/colleges', icon: BookOpen, color: '#0B2F6B', bgColor: '#0B2F6B0F' },
   { id: 'scholarships', label: 'Scholarships', href: '/student/scholarships', icon: Award, color: '#FFA500', bgColor: '#FFA5000F' },
-  { id: 'counselling', label: 'Counselling Simulation', href: '/student/counselling', icon: Calculator, color: '#0879E8', bgColor: '#0879E80F' },
+  { id: 'counselling', label: 'Counselling', href: '/student/counselling', icon: Calculator, color: '#0879E8', bgColor: '#0879E80F' },
   { id: 'skills', label: 'Skills & Learning', href: '/student/online-courses', icon: Sparkles, color: '#0879E8', bgColor: '#0879E80F' },
   { id: 'career-resources', label: 'Career Resources', href: '/opportunities', icon: FileText, color: '#0B2F6B', bgColor: '#0B2F6B0F' },
   { id: 'latest-updates', label: 'Latest Updates', href: '/updates', icon: TrendingUp, color: '#FFA500', bgColor: '#FFA5000F' },
@@ -88,71 +91,88 @@ const opportunities: OpportunityCard[] = [
   },
 ];
 
+const quickLinks = [
+  { label: 'Health', href: '/health', icon: HeartPulse, tint: 'text-rose-600 bg-rose-500/10' },
+  { label: 'Legal', href: '/legal', icon: Scale, tint: 'text-sky-600 bg-sky-500/10' },
+  { label: 'Volunteer', href: '/volunteer', icon: HandHeart, tint: 'text-emerald-600 bg-emerald-500/10' },
+  { label: 'Community', href: '/community', icon: Users, tint: 'text-amber-600 bg-amber-500/10' },
+];
+
 export function ManaCampusHero() {
   return (
-    <section className="mc-hero">
-      <div className="mc-hero-content">
-        <h1 className="mc-hero-headline">Your Future Starts Here</h1>
-        <p className="mc-hero-subtitle">
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d4e4a] via-[#0f5e58] to-[#137a6f] p-5 text-white shadow-lg">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/[0.06]" />
+      <div className="pointer-events-none absolute -bottom-20 -left-12 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
+      <div className="relative z-10">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-white/80 backdrop-blur-sm">
+          <Sparkles className="h-3 w-3" />
+          ManaCampus
+        </span>
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight">
+          Your Future Starts Here
+        </h1>
+        <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-white/75">
           Discover jobs, placements, scholarships and learning opportunities — all in one place.
         </p>
-        <Link href="/opportunities" className="mc-hero-cta">
+        <Link
+          href="/opportunities"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0d4e4a] shadow-md transition active:scale-95 hover:shadow-lg"
+        >
           Explore Opportunities
           <ArrowRight className="h-4 w-4" />
         </Link>
-      </div>
-      <div className="mc-hero-illustration">
-        <svg viewBox="0 0 200 160" fill="none" className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          {/* Building */}
-          <rect x="40" y="50" width="55" height="90" rx="4" fill="#0B2F6B" opacity="0.85" />
-          <path d="M40 50L67 30l27 20" stroke="#0B2F6B" strokeWidth="3" strokeLinejoin="round" fill="none" />
-          <rect x="48" y="60" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="60" y="60" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="72" y="60" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="48" y="75" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="60" y="75" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="72" y="75" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="48" y="90" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="60" y="90" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="72" y="90" width="8" height="8" rx="1.5" fill="#F5F8FC" />
-          <rect x="54" y="110" width="16" height="30" rx="2" fill="#0879E8" />
-          {/* Graduation cap */}
-          <g transform="translate(115, 35)">
-            <path d="M0 15L30 5l30 10-30 10z" fill="#0879E8" />
-            <path d="M12 20v12c0 4 8 7 18 7s18-3 18-7V20" stroke="#0879E8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            <circle cx="60" cy="15" r="3" fill="#FFA500" />
-            <path d="M60 18v8" stroke="#FFA500" strokeWidth="2" strokeLinecap="round" />
-          </g>
-          {/* Briefcase */}
-          <g transform="translate(120, 95)">
-            <rect x="0" y="10" width="40" height="28" rx="4" fill="#FFA500" />
-            <rect x="12" y="4" width="16" height="8" rx="2" fill="none" stroke="#FFA500" strokeWidth="2.5" />
-            <rect x="0" y="20" width="40" height="3" fill="#0B2F6B" opacity="0.2" />
-          </g>
-          {/* Ground */}
-          <rect x="0" y="148" width="200" height="2" rx="1" fill="#0B2F6B" opacity="0.1" />
-          {/* Small tree */}
-          <circle cx="120" cy="125" r="10" fill="#0879E8" opacity="0.3" />
-          <rect x="118" y="125" width="4" height="20" fill="#0B2F6B" opacity="0.3" />
-        </svg>
       </div>
     </section>
   );
 }
 
+export function ManaCampusQuickLinks() {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {quickLinks.map((link) => {
+        const Icon = link.icon;
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-border/50 bg-card p-2.5 transition active:scale-95 hover:border-primary/30 hover:shadow-sm"
+          >
+            <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${link.tint}`}>
+              <Icon className="h-4 w-4" />
+            </span>
+            <span className="text-[0.65rem] font-semibold text-foreground">{link.label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ManaCampusCategories() {
   return (
-    <section className="mc-section">
-      <h2 className="mc-section-title">Explore Your Path</h2>
-      <div className="mc-category-grid">
+    <section>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-bold text-foreground">Explore Your Path</h2>
+        <Link href="/discover" className="text-xs font-semibold text-primary transition active:scale-95">
+          View all
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {categories.map((cat) => {
           const Icon = cat.icon;
           return (
-            <Link key={cat.id} href={cat.href} className="mc-category-card">
-              <span className="mc-category-icon" style={{ backgroundColor: cat.bgColor, color: cat.color }}>
+            <Link
+              key={cat.id}
+              href={cat.href}
+              className="group flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 transition active:scale-95 hover:border-primary/30 hover:shadow-sm"
+            >
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition group-hover:scale-110"
+                style={{ backgroundColor: cat.bgColor, color: cat.color }}
+              >
                 <Icon className="h-5 w-5" />
               </span>
-              <span className="mc-category-label">{cat.label}</span>
+              <span className="text-xs font-semibold leading-tight text-foreground">{cat.label}</span>
             </Link>
           );
         })}
@@ -163,42 +183,64 @@ export function ManaCampusCategories() {
 
 export function ManaCampusLatestOpportunities() {
   return (
-    <section className="mc-section">
-      <div className="mc-section-header">
-        <h2 className="mc-section-title">Latest Opportunities</h2>
-        <Link href="/opportunities" className="mc-view-all">
-          View All
+    <section>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-bold text-foreground">Latest Opportunities</h2>
+        <Link href="/opportunities" className="text-xs font-semibold text-primary transition active:scale-95">
+          View all
         </Link>
       </div>
-      <div className="mc-opp-list">
+      <div className="space-y-2.5">
         {opportunities.map((opp) => (
-          <div key={opp.id} className="mc-opp-card">
-            <div className="mc-opp-card-header">
-              <div className="mc-opp-logo" style={{ backgroundColor: '#0B2F6B0F', color: '#0B2F6B' }}>
-                <Building2 className="h-5 w-5" />
+          <div
+            key={opp.id}
+            className="group rounded-xl border border-border/50 bg-card p-3.5 transition hover:border-primary/30 hover:shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-bold text-foreground">{opp.title}</h3>
+                  <p className="truncate text-xs text-muted-foreground">{opp.company}</p>
+                </div>
               </div>
-              <div className="mc-opp-card-info">
-                <h3 className="mc-opp-title">{opp.title}</h3>
-                <p className="mc-opp-company">{opp.company}</p>
-              </div>
-              <button type="button" className="mc-opp-bookmark" aria-label="Save opportunity">
+              <button
+                type="button"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted active:scale-90"
+                aria-label="Save opportunity"
+              >
                 <Bookmark className="h-4 w-4" />
               </button>
             </div>
-            <div className="mc-opp-card-meta">
-              <span className="mc-opp-tag">{opp.type}</span>
-              <span className="mc-opp-meta-item">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[0.65rem] font-bold text-primary">
+                {opp.type}
+              </span>
+              <span className="flex items-center gap-1 text-[0.65rem] font-medium text-muted-foreground">
                 <MapPin className="h-3 w-3" />
                 {opp.location}
               </span>
-              <span className="mc-opp-meta-item">{opp.experience}</span>
-              {opp.salary && <span className="mc-opp-salary">{opp.salary}</span>}
+              <span className="text-[0.65rem] font-medium text-muted-foreground">{opp.experience}</span>
+              {opp.salary && (
+                <span className="ml-auto text-[0.65rem] font-bold text-emerald-600 dark:text-emerald-400">
+                  {opp.salary}
+                </span>
+              )}
             </div>
-            <Link href={opp.href} className="mc-opp-details-btn">
+            <Link
+              href={opp.href}
+              className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background py-2 text-xs font-semibold text-foreground transition group-hover:border-primary/40 group-hover:text-primary active:scale-95"
+            >
               View Details
               <ArrowRight className="h-3 w-3" />
             </Link>
-            {opp.isSample && <span className="mc-sample-badge">Sample</span>}
+            {opp.isSample && (
+              <span className="absolute right-3 top-3 rounded bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-bold uppercase text-amber-600 dark:text-amber-400">
+                Sample
+              </span>
+            )}
           </div>
         ))}
       </div>
@@ -208,20 +250,24 @@ export function ManaCampusLatestOpportunities() {
 
 export function ManaCampusCTABanner() {
   return (
-    <section className="mc-section">
-      <div className="mc-cta-banner">
-        <div className="mc-cta-content">
-          <h2 className="mc-cta-title">Campus to Career</h2>
-          <p className="mc-cta-subtitle">
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B2F6B] to-[#0879E8] p-5 text-white shadow-lg">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/[0.08]" />
+      <div className="relative z-10 flex items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-extrabold tracking-tight">Campus to Career</h2>
+          <p className="mt-1 text-sm leading-relaxed text-white/75">
             Discover placement drives, fresher opportunities and your next career move.
           </p>
-          <Link href="/student/internships" className="mc-cta-btn">
+          <Link
+            href="/student/internships"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#0B2F6B] shadow-md transition active:scale-95 hover:shadow-lg"
+          >
             Explore Placements
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="mc-cta-illustration">
-          <svg viewBox="0 0 100 100" fill="none" className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+        <div className="hidden shrink-0 sm:block">
+          <svg viewBox="0 0 100 100" fill="none" className="h-20 w-20" xmlns="http://www.w3.org/2000/svg">
             <path d="M50 15L15 30l35 15 25-10.7V50" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
             <path d="M30 35v15c0 6 9 10 20 10s20-4 20-10V35" stroke="#FFFFFF" strokeWidth="2.5" fill="none" strokeLinecap="round" />
             <circle cx="75" cy="30" r="3" fill="#FFA500" />

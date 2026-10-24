@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 import {
   Card,
   CardContent,
@@ -148,6 +149,7 @@ export default function ProfileSetupPage() {
         availability: showVolunteer ? availability : undefined,
       });
       setSubmitting(false);
+      toast.success('Profile saved successfully');
       router.push('/profile');
     }, 500);
   };

@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { GlobalBottomNav } from '@/components/layout/global-bottom-nav';
 
-const MAIN_TABS = ['/home', '/feeds'];
+const MAIN_TABS = ['/home'];
 
 export function MobileNav() {
   const pathname = usePathname();

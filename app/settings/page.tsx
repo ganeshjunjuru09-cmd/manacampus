@@ -9,6 +9,7 @@ import { useLanguage } from '@/lib/language-context';
 import { AppTopBar } from '@/components/layout/app-top-bar';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   User,
   Bell,
@@ -46,6 +47,7 @@ export default function SettingsPage() {
   const [accessibilityLargeText, setAccessibilityLargeText] = useState(false);
   const [accessibilityReduceMotion, setAccessibilityReduceMotion] = useState(false);
   const [swipeVibration, setSwipeVibrationState] = useState(true);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     try {
@@ -69,7 +71,13 @@ export default function SettingsPage() {
   const role = state.profile?.role;
 
   const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
     logout();
+    toast.success('You have been signed out');
     router.push('/');
   };
 
@@ -181,6 +189,31 @@ export default function SettingsPage() {
 
         <p className="pb-2 text-center text-xs text-muted-foreground">ManaCampus v1.0</p>
       </div>
+
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowLogoutConfirm(false)}>
+          <div className="mx-4 w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-foreground">Sign out?</h3>
+            <p className="mt-2 text-sm text-muted-foreground">You will need to sign in again to access your account.</p>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 rounded-lg border border-border py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmLogout}
+                className="flex-1 rounded-lg bg-destructive py-2.5 text-sm font-semibold text-destructive-foreground transition hover:bg-destructive/90"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

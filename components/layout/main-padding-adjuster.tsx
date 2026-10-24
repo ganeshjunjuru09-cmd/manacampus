@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 
 export function MainPaddingAdjuster() {
   const pathname = usePathname();
-  const isFeedDetail = pathname.startsWith('/feeds/') && pathname !== '/feeds';
+  const isFeedDetail = false;
 
   if (!isFeedDetail) return null;
 

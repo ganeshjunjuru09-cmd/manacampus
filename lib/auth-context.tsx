@@ -56,6 +56,7 @@ interface AuthContextValue {
   sendOtp: (mobile: string) => Promise<void>;
   verifyOtp: (code: string) => Promise<boolean>;
   signInWithGoogle: () => Promise<void>;
+  demoLogin: (mobile: string) => Promise<boolean>;
   changeMobile: () => void;
   setRole: (role: UserRole) => void;
   completeProfile: (profile: UserProfile) => void;
@@ -131,12 +132,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (mobile: string) => {
       setPendingMobile(mobile);
       try {
-        await fetch('/api/auth/send-otp', {
+        const res = await fetch('/api/auth/send-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ identifier: mobile }),
         });
-      } catch {
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? 'Failed to send OTP');
+        }
+
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error ?? 'Failed to send OTP');
+        }
+
+        if (data.code) {
+          sessionStorage.setItem('lokasathi-demo-otp', data.code);
+        }
+      } catch (err) {
+        throw err instanceof Error ? err : new Error('Failed to send OTP');
       }
     },
     []
@@ -176,6 +192,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     [pendingMobile, persist]
+  );
+
+  const demoLogin = useCallback(
+    async (mobile: string) => {
+      const demoNumbers = ['9999999999', '9999999998', '9999999997'];
+      if (!demoNumbers.includes(mobile)) return false;
+
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data: existingProfile } = await supabase
+          .from('user_profiles')
+          .select('*')
+          .eq('mobile', mobile)
+          .maybeSingle();
+
+        const profile = existingProfile
+          ? profileFromRow(existingProfile as Record<string, unknown>)
+          : null;
+
+        const next: AuthState = {
+          ...defaultState,
+          status: profile ? 'profile-complete' : 'otp-verified',
+          mobileNumber: mobile,
+          mobileVerified: true,
+          emailVerified: profile?.email ? Boolean(profile.email) : false,
+          profile,
+        };
+        persist(next);
+        return true;
+      } catch {
+        const next: AuthState = {
+          ...defaultState,
+          status: 'otp-verified',
+          mobileNumber: mobile,
+          mobileVerified: true,
+          emailVerified: false,
+          profile: null,
+        };
+        persist(next);
+        return true;
+      }
+    },
+    [persist]
   );
 
   const signInWithGoogle = useCallback(async () => {
@@ -249,7 +308,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           state: profile.state || null,
           bio: profile.bio || null,
         }),
-      }).catch(() => {});
+      }).then((res) => {
+        if (!res.ok) {
+          import('sonner').then(({ toast }) => toast.error('Failed to save profile to server'));
+        }
+      }).catch(() => {
+        import('sonner').then(({ toast }) => toast.error('Failed to save profile to server'));
+      });
     },
     [state, persist]
   );
@@ -287,6 +352,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendOtp,
       verifyOtp,
       signInWithGoogle,
+      demoLogin,
       changeMobile,
       setRole,
       completeProfile,
@@ -302,6 +368,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendOtp,
       verifyOtp,
       signInWithGoogle,
+      demoLogin,
       changeMobile,
       setRole,
       completeProfile,

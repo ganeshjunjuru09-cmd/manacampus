@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/lib/admin-auth-context';
+import { toast } from 'sonner';
 import { Loader2, ShieldCheck, Lock, User, KeyRound } from 'lucide-react';
 
 export default function AdminLoginPage() {
@@ -21,9 +22,12 @@ export default function AdminLoginPage() {
     const result = await login(username.trim(), password, totpCode.trim());
     setLoading(false);
     if (result.success) {
+      toast.success('Welcome back, ' + username.trim());
       router.push('/admin');
     } else {
-      setError(result.error ?? 'Login failed');
+      const msg = result.error ?? 'Login failed';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -131,7 +135,10 @@ export default function AdminLoginPage() {
 
         <div className="mt-4 rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-center">
           <p className="text-[11px] text-slate-400">
-            Access is restricted to authorized administrators only
+            Demo credentials: <span className="font-mono font-semibold text-slate-300">admin</span> / <span className="font-mono font-semibold text-slate-300">Admin@2026</span>
+          </p>
+          <p className="mt-1 text-[10px] text-slate-500">
+            2FA is disabled for the demo account — leave the code field empty
           </p>
         </div>
       </div>

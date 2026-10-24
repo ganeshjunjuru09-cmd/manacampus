@@ -8,7 +8,7 @@ import { homeNavItems } from '@/lib/navigation';
 import { useLanguage } from '@/lib/language-context';
 import {
   Home,
-  Compass,
+  Newspaper,
   User,
   Bookmark,
   Search,
@@ -18,7 +18,7 @@ import Link from 'next/link';
 
 const iconMap: Record<string, LucideIcon> = {
   Home,
-  Compass,
+  Newspaper,
   User,
   Bookmark,
   Search,
@@ -26,7 +26,6 @@ const iconMap: Record<string, LucideIcon> = {
 
 const homeTabGroups: Record<string, string> = {
   '/home': '/home',
-  '/feeds': '/feeds',
   '/search': '/search',
 };
 
@@ -40,12 +39,8 @@ export function GlobalBottomNav({ visible = true }: GlobalBottomNavProps) {
 
   const activeTab = homeTabGroups[pathname] ?? null;
 
-  const handleNavClick = (href: string, e: React.MouseEvent) => {
-    if (href === '/feeds' && pathname === '/feeds') {
-      e.preventDefault();
-      window.dispatchEvent(new CustomEvent('ls-feeds-refresh'));
-      return;
-    }
+  const handleNavClick = (_href: string, _e: React.MouseEvent) => {
+    // noop — feeds tab removed
   };
 
   const [mounted, setMounted] = useState(false);

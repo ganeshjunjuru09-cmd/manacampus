@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/lib/admin-auth-context';
@@ -42,6 +42,15 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { isAuthenticated, user, loading, logout } = useAdminAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated && pathname !== '/admin/login') {
+      router.replace('/admin/login');
+    } else if (!loading && isAuthenticated && pathname === '/admin/login') {
+      router.replace('/admin');
+    }
+  }, [loading, isAuthenticated, pathname, router]);
 
   if (loading) {
     return (
@@ -55,7 +64,6 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
     if (pathname === '/admin/login') {
       return <>{children}</>;
     }
-    router.push('/admin/login');
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-900">
         <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
@@ -64,7 +72,6 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
   }
 
   if (pathname === '/admin/login') {
-    router.push('/admin');
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-900">
         <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
@@ -73,12 +80,17 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
   }
 
   const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
     logout();
     router.push('/admin/login');
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="ls-admin-body min-h-screen bg-slate-50">
       {/* Top bar */}
       <div className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="flex items-center justify-between px-4 py-3">
@@ -134,7 +146,7 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
           />
         )}
         <aside
-          className={`fixed left-0 top-[57px] z-20 h-[calc(100vh-57px)] w-64 border-r border-slate-200 bg-white transition-transform lg:sticky lg:translate-x-0 ${
+          className={`fixed left-0 top-[57px] z-20 h-[calc(100vh-57px)] w-64 border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] lg:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -171,10 +183,35 @@ function AdminLayoutInner({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main content */}
-        <main className="min-h-[calc(100vh-57px)] flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="min-h-[calc(100vh-57px)] flex-1 p-4 lg:p-6">
           <div className="mx-auto max-w-5xl">{children}</div>
         </main>
       </div>
+
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowLogoutConfirm(false)}>
+          <div className="mx-4 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-slate-900">Sign out?</h3>
+            <p className="mt-2 text-sm text-slate-600">You will need to sign in again to access the admin dashboard.</p>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmLogout}
+                className="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

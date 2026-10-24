@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { HomeTopBar } from '@/components/home/home-top-bar';
 import { LatestUpdatesBar } from '@/components/home/latest-updates-bar';
-import { ManaCampusHero, ManaCampusCategories, ManaCampusLatestOpportunities, ManaCampusCTABanner } from '@/components/home/manacampus-home';
+import { ManaCampusHero, ManaCampusCategories, ManaCampusLatestOpportunities, ManaCampusCTABanner, ManaCampusQuickLinks } from '@/components/home/manacampus-home';
 import { FeaturedCarousel } from '@/components/home/featured-carousel';
 import { VolunteerCTA } from '@/components/home/volunteer-cta';
 import {
@@ -374,6 +374,11 @@ export function StudentHomeContent({
         {/* ManaCampus Hero Section */}
         <div className="mt-2">
           <ManaCampusHero />
+        </div>
+
+        {/* Quick Links */}
+        <div className="mt-3">
+          <ManaCampusQuickLinks />
         </div>
 
         {/* Opportunity Categories */}

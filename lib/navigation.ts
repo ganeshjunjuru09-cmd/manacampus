@@ -159,7 +159,6 @@ export const mainNavItems = navSections.map((s) => ({
 
 export const bottomNavItems = [
   { label: 'home', href: '/home', icon: 'Home' as const },
-  { label: 'explore', href: '/feeds', icon: 'Compass' as const },
   { label: 'search', href: '/search', icon: 'Search' as const },
   { label: 'saved', href: '/saved', icon: 'Bookmark' as const },
   { label: 'profile', href: '/profile', icon: 'User' as const },
@@ -167,7 +166,6 @@ export const bottomNavItems = [
 
 export const homeNavItems = [
   { label: 'home', href: '/home', icon: 'Home' as const },
-  { label: 'explore', href: '/feeds', icon: 'Compass' as const },
   { label: 'search', href: '/search', icon: 'Search' as const },
   { label: 'saved', href: '/saved', icon: 'Bookmark' as const },
   { label: 'profile', href: '/profile', icon: 'User' as const },

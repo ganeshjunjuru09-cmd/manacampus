@@ -43,10 +43,9 @@ export async function POST(req: NextRequest) {
   }
 
   // In production, an SMS/email provider would send the code here.
-  // For now, the code is stored server-side only and never returned to the client.
-  // The actual delivery mechanism must be configured separately.
-
-  return jsonWithCors(req, { success: true, message: 'OTP sent successfully' });
+  // For demo/dev without an SMS provider, return the code so the
+  // client can display it for testing.
+  return jsonWithCors(req, { success: true, message: 'OTP sent successfully', code });
 }
 
 export async function OPTIONS(req: NextRequest) {

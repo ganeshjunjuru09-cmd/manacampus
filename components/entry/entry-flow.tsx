@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { SplashScreen, shouldSkipSplash, markSplashShown } from '@/components/entry/splash-screen';
 import { WelcomeScreen } from '@/components/entry/welcome-screen';
@@ -8,14 +9,20 @@ import { WelcomeScreen } from '@/components/entry/welcome-screen';
 type Phase = 'splash' | 'welcome' | 'done';
 
 export function EntryFlow({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const { state } = useAuth();
   const [phase, setPhase] = useState<Phase>('splash');
   const [hydrated, setHydrated] = useState(false);
 
-  // Login is mandatory. The only way past the welcome screen is a successful
-  // OTP verification against a code stored in the database. There is no skip
-  // and no guest browsing.
+  const isAdminRoute = pathname?.startsWith('/admin') ?? false;
+
   useEffect(() => {
+    if (isAdminRoute) {
+      setPhase('done');
+      setHydrated(true);
+      return;
+    }
+
     const skipSplash = shouldSkipSplash();
     const isLoggedIn = state.status !== 'logged-out';
 
@@ -29,7 +36,7 @@ export function EntryFlow({ children }: { children: ReactNode }) {
       setPhase('splash');
     }
     setHydrated(true);
-  }, [state.status]);
+  }, [state.status, isAdminRoute]);
 
   const handleSplashDone = useCallback(() => {
     markSplashShown();
@@ -41,7 +48,6 @@ export function EntryFlow({ children }: { children: ReactNode }) {
     }
   }, [state.status]);
 
-  // Lock body scroll during splash and welcome
   useEffect(() => {
     if (phase === 'done') {
       document.body.style.overflow = '';
@@ -55,6 +61,10 @@ export function EntryFlow({ children }: { children: ReactNode }) {
 
   if (!hydrated) {
     return null;
+  }
+
+  if (isAdminRoute) {
+    return <>{children}</>;
   }
 
   if (phase === 'splash') {

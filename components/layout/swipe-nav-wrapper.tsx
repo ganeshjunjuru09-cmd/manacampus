@@ -11,13 +11,12 @@ const DAMPING = 0.4;
 const MAX_DRAG_RATIO = 0.4;
 const TRANSITION = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
 
-const mainTabs = ['/home', '/feeds', '/more'];
+const mainTabs = ['/home', '/more'];
 
 import { RouteShimmer } from '@/components/layout/route-shimmer';
 
 const tabPanels: Record<string, React.ComponentType> = {
   '/home': dynamic(() => import('@/components/page-contents/home-content').then((m) => m.HomePageContent), { ssr: false, loading: () => <RouteShimmer /> }),
-  '/feeds': dynamic(() => import('@/components/page-contents/feeds-content').then((m) => m.FeedsPageContent), { ssr: false, loading: () => <RouteShimmer /> }),
   '/more': dynamic(() => import('@/components/page-contents/more-content').then((m) => m.MorePageContent), { ssr: false, loading: () => <RouteShimmer /> }),
 };
 

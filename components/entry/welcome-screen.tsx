@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, type UserRole } from '@/lib/auth-context';
 import { useLocation } from '@/hooks/use-location';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   ShieldCheck,
   ArrowRight,
@@ -54,7 +54,7 @@ const demoCredentials: DemoCredential[] = [
 
 export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
   const router = useRouter();
-  const { sendOtp, verifyOtp, changeMobile, state, setRole, signInWithGoogle } = useAuth();
+  const { sendOtp, verifyOtp, changeMobile, state, setRole, demoLogin } = useAuth();
   const location = useLocation();
 
   const [step, setStep] = useState<Step>('mobile');
@@ -63,23 +63,18 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [showDemoPanel, setShowDemoPanel] = useState(false);
   const [demoOtp, setDemoOtp] = useState<string | null>(null);
 
   useEffect(() => {
     if (step !== 'otp' || !mobile) return;
-    const supabase = getSupabaseBrowserClient();
-    supabase
-      .from('otps')
-      .select('code')
-      .eq('identifier', mobile)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.code) setDemoOtp(data.code);
-      });
+    const stored = sessionStorage.getItem('lokasathi-demo-otp');
+    if (stored) {
+      setDemoOtp(stored);
+      sessionStorage.removeItem('lokasathi-demo-otp');
+    } else {
+      setDemoOtp(null);
+    }
   }, [step, mobile]);
 
   const handleClose = useCallback(() => {
@@ -104,8 +99,11 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
     try {
       await sendOtp(mobile);
       setStep('otp');
-    } catch {
-      setMobileError('Could not send OTP. Please try again.');
+      toast.success('OTP sent to +91 ' + mobile);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not send OTP. Please try again.';
+      setMobileError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -122,6 +120,7 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
       const success = await verifyOtp(otp);
       if (success) {
         setStep('success');
+        toast.success('Login successful');
         setTimeout(() => {
           if (state.profile) {
             if (onClose) onClose();
@@ -132,9 +131,11 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
         }, 600);
       } else {
         setOtpError('Invalid or expired code. Please try again.');
+        toast.error('Invalid or expired code');
       }
     } catch {
       setOtpError('Verification failed. Please try again.');
+      toast.error('Verification failed');
     } finally {
       setSubmitting(false);
     }
@@ -160,16 +161,34 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
     setShowDemoPanel(false);
   };
 
-  const handleGoogleSignIn = useCallback(async () => {
-    setGoogleLoading(true);
+  const handleDemoQuickLogin = useCallback(async (demoMobile: string) => {
+    setSubmitting(true);
     try {
-      await signInWithGoogle();
+      const success = await demoLogin(demoMobile);
+      if (success) {
+        setStep('success');
+        toast.success('Demo login successful');
+        setTimeout(() => {
+          if (state.profile) {
+            if (onClose) onClose();
+            router.push('/profile');
+          } else {
+            setStep('role');
+          }
+        }, 600);
+      } else {
+        toast.error('Demo login failed');
+      }
     } catch {
-      setMobileError('Google sign-in failed. Please try again.');
+      toast.error('Demo login failed');
     } finally {
-      setGoogleLoading(false);
+      setSubmitting(false);
     }
-  }, [signInWithGoogle]);
+  }, [demoLogin, state.profile, onClose, router]);
+
+  const handleGoogleSignIn = useCallback(() => {
+    toast.info('Google sign-in is coming soon. Please use mobile number login.');
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[250] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#0d4e4a] via-[#0f5e58] to-[#137a6f]">
@@ -311,19 +330,28 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
                   <div className="mt-1 rounded-xl border border-border/50 bg-muted/20 p-2">
                     <div className="space-y-0.5">
                       {demoCredentials.map((cred) => (
-                        <button
-                          key={cred.mobile}
-                          type="button"
-                          onClick={() => fillDemoMobile(cred.mobile)}
-                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition hover:bg-muted/40 active:scale-[0.98]"
-                        >
-                          <span className="font-medium text-foreground">{cred.label}</span>
-                          <span className="font-mono font-semibold text-primary">{cred.mobile}</span>
-                        </button>
+                        <div key={cred.mobile} className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => fillDemoMobile(cred.mobile)}
+                            className="flex flex-1 items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition hover:bg-muted/40 active:scale-[0.98]"
+                          >
+                            <span className="font-medium text-foreground">{cred.label}</span>
+                            <span className="font-mono font-semibold text-primary">{cred.mobile}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDemoQuickLogin(cred.mobile)}
+                            disabled={submitting}
+                            className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[0.65rem] font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+                          >
+                            Quick Login
+                          </button>
+                        </div>
                       ))}
                     </div>
                     <p className="mt-1 px-1 text-[0.65rem] leading-relaxed text-muted-foreground/50">
-                      OTP will be shown on the next screen for testing.
+                      Quick Login skips OTP for demo accounts. Or enter the number and use OTP flow.
                     </p>
                   </div>
                 )}
@@ -362,15 +390,13 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                disabled={googleLoading}
-                className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card py-3 text-sm font-semibold text-foreground shadow-xs transition active:scale-[0.98] hover:bg-muted/30 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card py-3 text-sm font-semibold text-foreground shadow-xs transition active:scale-[0.98] hover:bg-muted/30"
               >
-                {googleLoading ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                ) : (
-                  <GoogleIcon className="h-5 w-5" />
-                )}
-                {googleLoading ? 'Signing in...' : 'Continue with Google'}
+                <GoogleIcon className="h-5 w-5" />
+                <span className="flex items-center gap-2">
+                  Continue with Google
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Soon</span>
+                </span>
               </button>
             </div>
           )}
