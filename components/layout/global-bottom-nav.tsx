@@ -27,6 +27,8 @@ const iconMap: Record<string, LucideIcon> = {
 const homeTabGroups: Record<string, string> = {
   '/home': '/home',
   '/search': '/search',
+  '/saved': '/saved',
+  '/profile': '/profile',
 };
 
 interface GlobalBottomNavProps {

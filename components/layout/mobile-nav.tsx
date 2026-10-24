@@ -3,11 +3,11 @@
 import { usePathname } from 'next/navigation';
 import { GlobalBottomNav } from '@/components/layout/global-bottom-nav';
 
-const MAIN_TABS = ['/home'];
+const MAIN_TABS = ['/home', '/search', '/saved', '/profile'];
 
 export function MobileNav() {
   const pathname = usePathname();
-  const showNav = MAIN_TABS.includes(pathname);
+  const showNav = MAIN_TABS.some((tab) => pathname === tab || pathname.startsWith(tab + '/'));
 
   if (!showNav) {
     return null;

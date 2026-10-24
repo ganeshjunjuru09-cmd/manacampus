@@ -349,8 +349,8 @@ html, body {
     position: relative;
     overflow-x: hidden;
   }
-  /* App shell uses h-dvh for fixed-height layout — don't override with min-height */
-  body > .flex.h-dvh,
+  /* App shell uses min-h-dvh — let it grow with content, don't force min-height: 100dvh */
+  body > .flex.min-h-dvh,
   body > [class*="ls-admin-body"] {
     min-height: 0;
   }
@@ -7735,12 +7735,9 @@ textarea.ls-admin-input {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  overflow-y: visible;
   padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
 }
-#main-content::-webkit-scrollbar { display: none; }
 #main-content > * {
   min-height: 0;
 }
@@ -7753,10 +7750,9 @@ textarea.ls-admin-input {
   overflow: hidden;
 }
 
-/* Admin pages don't need bottom nav padding and handle their own scrolling */
+/* Admin pages don't need bottom nav padding */
 body:has(.ls-admin-body) #main-content {
   padding-bottom: 0;
-  overflow-y: visible;
 }
 
 /* ===== Route Shimmer Loading ===== */

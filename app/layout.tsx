@@ -153,7 +153,7 @@ export default function RootLayout({
             <WelcomeLoginProvider>
               <EntryFlow>
                 <ExternalLinkProvider>
-                <div className="flex h-dvh flex-col">
+                <div className="flex min-h-dvh flex-col">
                   <MobileNav />
                   <MainPaddingAdjuster />
                   <main id="main-content" className="flex-1">

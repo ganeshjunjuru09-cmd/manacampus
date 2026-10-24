@@ -147,8 +147,9 @@ export async function POST(req: NextRequest) {
   loginAttempts.delete(rateKey);
 
   await supabase.from('admin_activity_log').insert({
-    admin_id: adminRow.id,
     action: 'login',
+    entity_type: 'admin',
+    entity_id: adminRow.id,
     details: { username: adminRow.username, ip: clientIp },
   });
 
