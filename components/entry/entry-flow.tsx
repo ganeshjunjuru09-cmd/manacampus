@@ -50,12 +50,14 @@ export function EntryFlow({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (phase === 'done') {
-      document.body.style.overflow = '';
+      document.body.style.overflowY = 'auto';
+      document.body.style.overflowX = 'hidden';
     } else {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflowY = 'hidden';
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflowY = 'auto';
+      document.body.style.overflowX = 'hidden';
     };
   }, [phase]);
 
