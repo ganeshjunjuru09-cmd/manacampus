@@ -49,6 +49,8 @@ import { TrustBadge } from '@/components/trust/trust-badge';
 import { cn } from '@/lib/utils';
 import { useHomeSections, type HomeSectionPref } from '@/hooks/use-home-sections';
 import { CustomizeHome } from '@/components/home/customize-home';
+import { useActiveBloodRequests } from '@/hooks/use-active-blood-requests';
+import { BloodDonationMap } from '@/components/home/blood-donation-map';
 import { Settings2 } from 'lucide-react';
 
 const iconMap: Record<string, LucideIcon> = {
@@ -233,6 +235,7 @@ export function StudentHomeContent({
   const { sections, isVisible } = useHomeSections();
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const router = useRouter();
+  const bloodRequests = useActiveBloodRequests();
 
   const renderSection = (section: HomeSectionPref): React.ReactNode => {
     const title = section.label;
@@ -370,6 +373,13 @@ export function StudentHomeContent({
         <div className="mt-2">
           <LatestUpdatesBar />
         </div>
+
+        {/* Active blood requests — renders nothing while null or empty */}
+        {bloodRequests !== null && bloodRequests.length > 0 && (
+          <div className="mt-3">
+            <BloodDonationMap requests={bloodRequests} />
+          </div>
+        )}
 
         {/* ManaCampus Hero Section */}
         <div className="mt-2">
