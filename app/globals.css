@@ -341,14 +341,6 @@ html, body {
     min-height: 100dvh;
     background: hsl(var(--background));
   }
-  body > * {
-    width: 100%;
-    max-width: none;
-    min-height: 100dvh;
-    background: hsl(var(--background));
-    position: relative;
-    overflow-x: hidden;
-  }
   .ls-logo-shimmer-screen {
     width: 100%;
   }
@@ -810,8 +802,8 @@ html, body {
 .ls-updates-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
