@@ -38,7 +38,25 @@ export function useActiveBloodRequests() {
         .limit(20);
 
       if (cancelled) return;
-      setRequests(error ? [] : (data as ActiveBloodRequest[] ?? []));
+      if (error || !data) {
+        setRequests([]);
+        return;
+      }
+      setRequests(
+        data.map((row) => ({
+          id: row.id as string,
+          title: row.title as string,
+          description: row.description as string,
+          bloodGroup: (row.blood_group as string | null) ?? null,
+          unitsNeeded: (row.units_needed as number | null) ?? null,
+          urgency: (row.urgency as ActiveBloodRequest['urgency']) ?? null,
+          hospital: (row.hospital as string | null) ?? null,
+          latitude: (row.latitude as number | null) ?? null,
+          longitude: (row.longitude as number | null) ?? null,
+          expiresAt: (row.expires_at as string | null) ?? null,
+          createdAt: row.created_at as string,
+        }))
+      );
     }
 
     fetchActive();
