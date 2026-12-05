@@ -33,13 +33,14 @@
 - Session persistence: live Supabase session first (auto token refresh); durable cache fallback for OTP logins; live listener syncs sign-outs across tabs.
 - Onboarding reuses profile table; extended profile-save endpoint with strict validation; localStorage resume mid-flow; completion flag prevents repeat.
 - Typecheck + lint are verification gates only (3 pre-existing image-tag warnings); not sufficient proof of feature completion.
-- **Expo/EAS (apps/mobile):** config lives solely in `apps/mobile/app.json` (no app.config.js/ts). Invalid placeholder `extra.eas.projectId: "manacampus"` (not a UUID) caused EAS invalid-UUID error. Fixed by removing the placeholder; resolved config verified via `npx expo config --json` (name ManaCampus, slug manacampus, package in.manacampus.app, EAS profiles preview=APK / production=Play Store — all preserved). Real UUID requires `eas init` under the user's Expo account (ganeshjunjuru); this sandbox has no Expo session token, so the user must run `eas-cli login` + `eas-cli init --non-interactive --account ganeshjunjuru` locally (init writes the UUID itself), or paste the UUID for us to write. Build runs with `EAS_NO_VCS=1 npx eas-cli build -p android --profile preview --non-interactive`. Don't claim success until EAS accepts the ID and a cloud build starts.
+- **Expo/EAS (apps/mobile):** config solely in `app.json` (no app.config.js/ts). Invalid placeholder `extra.eas.projectId: "manacampus"` removed; `expo config --json` programmatically verified `extra.eas: null`; slug/name/package untouched. Terminal `eas-cli whoami` = not logged in — no Expo session token in sandbox.
+- **EAS blocker is server-side:** Expo's servers hold a malformed project record for slug `manacampus` (invalid-UUID ID), causing "Project already linked" before local config is read. Fix requires user: delete the broken project at expo.dev, or contact Expo support for server-side deletion. Then `eas-cli login` + `eas-cli init --non-interactive --account ganeshjunjuru` locally (init writes the real UUID), or provide an access token for this terminal. Build command: `EAS_NO_VCS=1 npx eas-cli build -p android --profile preview --non-interactive`. Verify UUID format before building; never invent a UUID or reuse the slug.
 - Bolt's terminal lacks grep/cut/head — use Node.js scripts for inspection.
 
 ## Open questions & assumptions
 
 - **Awaiting user confirmation:** homepage shows the blood-request card with map marker, alert rows, and no amber notice.
-- Awaiting user: real Expo project UUID from `eas init` (or user runs the APK build locally). Link of slug `manacampus` to a valid project unconfirmed — do not assume slug implies valid UUID.
+- Awaiting user: deletion of the stale `manacampus` project on Expo's servers (dashboard/support), then local `eas init` or an access token. Slug link does not imply a valid UUID.
 - Outstanding browser verification: marker tap panel, View link, free scrolling, Realtime update without refresh, empty-state collapse, refresh/login persistence, feed scroll-snap.
 - Only one request has coordinates → one map marker; other posts appear as alert rows only. Future requests need location + structured details for map.
 - Unknown: why Supabase build config is missing locally.
