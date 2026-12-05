@@ -38,6 +38,8 @@ export function useActiveBloodRequests() {
         .select(SELECT_COLUMNS)
         .eq('category', 'blood-request')
         .eq('status', 'active')
+        .not('blood_group', 'is', null)
+        .not('units_needed', 'is', null)
         .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
         .order('created_at', { ascending: false })
         .limit(20);

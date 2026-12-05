@@ -1,17 +1,30 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import type * as LeafletNS from 'leaflet';
 import { Droplet, MapPin, Clock, X, ArrowRight, AlertTriangle } from 'lucide-react';
 import type { ActiveBloodRequest } from '@/hooks/use-active-blood-requests';
 
 const URGENCY_STYLES: Record<
   NonNullable<ActiveBloodRequest['urgency']>,
-  { label: string; badge: string; dot: string }
+  { label: string; badge: string; color: string }
 > = {
-  critical: { label: 'Critical', badge: 'bg-red-50 text-red-700 ring-red-200', dot: '#dc2626' },
-  urgent: { label: 'Urgent', badge: 'bg-amber-50 text-amber-700 ring-amber-200', dot: '#d97706' },
-  moderate: { label: 'Moderate', badge: 'bg-blue-50 text-blue-700 ring-blue-200', dot: '#0879E8' },
+  critical: {
+    label: 'Critical',
+    badge: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-100',
+    color: '#dc2626',
+  },
+  urgent: {
+    label: 'Urgent',
+    badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-100',
+    color: '#d97706',
+  },
+  moderate: {
+    label: 'Moderate',
+    badge: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-100',
+    color: '#0879E8',
+  },
 };
 
 function expiryLabel(expiresAt: string | null): string | null {
@@ -24,99 +37,143 @@ function expiryLabel(expiresAt: string | null): string | null {
 }
 
 export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<LeafletNS.Map | null>(null);
+  const markersRef = useRef<LeafletNS.LayerGroup | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mapError, setMapError] = useState<string | null>(null);
+  const [tilesFailed, setTilesFailed] = useState(false);
 
-  // Only rows the poster geotagged appear on the map; all active requests always get alerts.
-  const mapped = useMemo(
+  // Only geotagged requests go on the map; all listed requests get alert rows.
+  const positions = useMemo(
     () => requests.filter((r) => r.latitude != null && r.longitude != null),
     [requests]
   );
-  const selected = mapped.find((r) => r.id === selectedId) ?? null;
+  const selected = positions.find((r) => r.id === selectedId) ?? null;
 
-  const positions = useMemo(() => {
-    if (mapped.length === 0) return [];
-    const lats = mapped.map((r) => r.latitude!);
-    const lngs = mapped.map((r) => r.longitude!);
-    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-    const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-    const latSpan = Math.max(maxLat - minLat, 0.02);
-    const lngSpan = Math.max(maxLng - minLng, 0.02);
-    return mapped.map((r) => ({
-      request: r,
-      x: 10 + ((r.longitude! - minLng + lngSpan * 0.15) / (lngSpan * 1.3)) * 80,
-      y: 10 + (1 - (r.latitude! - minLat + latSpan * 0.15) / (latSpan * 1.3)) * 80,
-    }));
-  }, [mapped]);
+  useEffect(() => {
+    return () => {
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markersRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (positions.length === 0 || !containerRef.current) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const L = await import('leaflet');
+        if (cancelled) return;
+
+        let map = mapRef.current;
+        if (!map && containerRef.current) {
+          map = L.map(containerRef.current, { scrollWheelZoom: false });
+          const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors',
+          });
+          let failures = 0;
+          tiles.on('tileerror', () => {
+            failures += 1;
+            if (failures >= 4) setTilesFailed(true);
+          });
+          tiles.addTo(map);
+          mapRef.current = map;
+        }
+        if (!map) return;
+
+        markersRef.current?.remove();
+        const group = L.layerGroup();
+        for (const r of positions) {
+          const color = URGENCY_STYLES[r.urgency ?? 'moderate'].color;
+          const icon = L.divIcon({
+            className: 'ls-blood-marker',
+            html: `<span style="background:${color}">${r.bloodGroup ?? '!'}</span>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17],
+          });
+          L.marker([r.latitude!, r.longitude!], { icon })
+            .on('click', () => setSelectedId((prev) => (prev === r.id ? null : r.id)))
+            .addTo(group);
+        }
+        group.addTo(map);
+        markersRef.current = group;
+
+        const lats = positions.map((r) => r.latitude!);
+        const lngs = positions.map((r) => r.longitude!);
+        if (positions.length === 1) {
+          map.setView([lats[0], lngs[0]], 14);
+        } else {
+          map.fitBounds(
+            [
+              [Math.min(...lats), Math.min(...lngs)],
+              [Math.max(...lats), Math.max(...lngs)],
+            ],
+            { padding: [24, 24] }
+          );
+        }
+      } catch {
+        if (!cancelled) setMapError('The map could not be loaded on this device.');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [positions]);
 
   if (requests.length === 0) return null;
 
   return (
     <section aria-label="Active blood donation requests" className="px-4">
-      <div className="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
-        <div className="flex items-center gap-2 border-b border-rose-100 bg-rose-50 px-4 py-2.5">
-          <Droplet className="h-4 w-4 text-red-600" />
-          <h2 className="text-sm font-bold text-red-900">
+      <div className="overflow-hidden rounded-2xl border border-rose-200/70 bg-card shadow-sm dark:border-rose-900/50">
+        <div className="flex items-center gap-2 border-b border-rose-200/70 bg-red-50 px-4 py-2.5 dark:border-rose-900/50 dark:bg-red-950/40">
+          <Droplet className="h-4 w-4 text-red-600 dark:text-red-300" />
+          <h2 className="text-sm font-bold text-red-900 dark:text-red-100">
             {requests.length} active blood request{requests.length > 1 ? 's' : ''} near you
           </h2>
         </div>
 
-        {mapped.length > 0 && (
-          <div className="relative h-[38dvh] min-h-48 bg-blue-50" data-interactive="true">
-            <svg className="h-full w-full" role="img" aria-label="Map of active blood request locations">
-              <defs>
-                <pattern id="blood-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#bfdbfe" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#blood-grid)" />
-              <path
-                d={`M -40 ${38 + positions.length * 2} Q 30 ${30}, 50 ${44} T 140 ${40 + positions.length * 3}`}
-                fill="none"
-                stroke="#93c5fd"
-                strokeWidth="10"
-                strokeLinecap="round"
-              />
-              {positions.map(({ request, x, y }) => {
-                const dot = URGENCY_STYLES[request.urgency ?? 'moderate'].dot;
-                const isSel = request.id === selectedId;
-                return (
-                  <g
-                    key={request.id}
-                    transform={`translate(${x}, ${y})`}
-                    onClick={() => setSelectedId(isSel ? null : request.id)}
-                    className="cursor-pointer"
-                  >
-                    {isSel && <circle r="14" fill={dot} opacity="0.2" className="animate-ping" />}
-                    <circle r={isSel ? 9 : 7} fill={dot} stroke="white" strokeWidth="2" />
-                    <text
-                      x="0" y="3.5" textAnchor="middle"
-                      className="pointer-events-none select-none fill-white text-[8px] font-bold"
-                    >
-                      {request.bloodGroup ?? '!'}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+        {positions.length > 0 && (
+          <div className="relative h-[40dvh] min-h-52" data-interactive="true">
+            <div ref={containerRef} className="ls-leaflet-container h-full w-full bg-muted" />
+
+            {(tilesFailed || mapError) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-muted text-center">
+                <AlertTriangle className="h-5 w-5 text-amber-600" />
+                <p className="text-sm font-semibold text-foreground">
+                  {mapError ?? 'Map tiles could not load'}
+                </p>
+                <p className="text-xs text-foreground/70">
+                  Check your connection and try again. Request details are still listed below.
+                </p>
+              </div>
+            )}
 
             {selected && (
               <div
-                className="absolute inset-x-2 bottom-2 rounded-xl border border-rose-100 bg-white/95 p-3 shadow-lg backdrop-blur"
+                className="absolute inset-x-2 bottom-2 rounded-xl border border-rose-200/70 bg-card/95 p-3 shadow-lg backdrop-blur dark:border-rose-900/50"
                 data-interactive="true"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">{selected.title}</p>
-                    {selected.hospital && (
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                        <MapPin className="h-3 w-3" /> {selected.hospital}
+                    {(selected.hospital || selected.location) && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-foreground/80">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {[selected.hospital, selected.location].filter(Boolean).join(', ')}
+                        </span>
                       </p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedId(null)}
-                    className="rounded p-1 text-muted-foreground hover:bg-muted"
+                    className="rounded p-1 text-foreground/70 hover:bg-muted hover:text-foreground"
                     aria-label="Close request details"
                     data-interactive="true"
                   >
@@ -136,36 +193,43 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
           </div>
         )}
 
-        <div className="divide-y divide-rose-50">
+        <div className="divide-y divide-rose-100 dark:divide-rose-900/40">
           {requests.map((r) => {
             const u = URGENCY_STYLES[r.urgency ?? 'moderate'];
             const exp = expiryLabel(r.expiresAt);
             return (
               <div key={r.id} className="flex items-start gap-3 px-4 py-3">
                 <span
-                  className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-red-50 text-red-700"
+                  className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-100"
                   aria-hidden="true"
                 >
-                  <span className="text-xs font-extrabold leading-none">{r.bloodGroup ?? '—'}</span>
-                  <span className="text-[8px] font-medium leading-none text-red-400">
-                    {r.unitsNeeded ? `${r.unitsNeeded}u` : ''}
-                  </span>
+                  <span className="text-sm font-extrabold leading-none">{r.bloodGroup ?? '—'}</span>
+                  {r.unitsNeeded != null && (
+                    <span className="mt-0.5 text-[9px] font-semibold leading-none text-red-600 dark:text-red-300">
+                      {r.unitsNeeded} unit{r.unitsNeeded > 1 ? 's' : ''}
+                    </span>
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${u.badge}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset ${u.badge}`}>
                       {u.label}
                     </span>
                     {exp && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-foreground/70">
                         <Clock className="h-3 w-3" /> {exp}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-sm font-medium text-foreground">
-                    {r.unitsNeeded ? `${r.unitsNeeded} unit${r.unitsNeeded > 1 ? 's' : ''} needed` : r.title}
+                  <p className="mt-1 truncate text-sm font-semibold text-foreground">
+                    {r.unitsNeeded
+                      ? `${r.unitsNeeded} unit${r.unitsNeeded > 1 ? 's' : ''} of ${r.bloodGroup ?? ''} blood needed`
+                      : r.title}
                     {r.hospital ? ` — ${r.hospital}` : ''}
                   </p>
+                  {r.content && (
+                    <p className="mt-0.5 truncate text-xs font-medium text-foreground/70">{r.content}</p>
+                  )}
                 </div>
                 <Link
                   href="/services/blood-donation"
@@ -180,10 +244,10 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
           })}
         </div>
 
-        {mapped.length < requests.length && (
-          <p className="flex items-center gap-1.5 border-t border-rose-50 px-4 py-2 text-[10px] text-muted-foreground">
+        {positions.length < requests.length && (
+          <p className="flex items-center gap-1.5 border-t border-rose-100 px-4 py-2 text-[10px] font-medium text-foreground/60 dark:border-rose-900/40">
             <AlertTriangle className="h-3 w-3" />
-            {requests.length - mapped.length} request{requests.length - mapped.length > 1 ? 's' : ''} not shown on map (location not provided)
+            {requests.length - positions.length} request{requests.length - positions.length > 1 ? 's' : ''} not shown on map (location not provided)
           </p>
         )}
       </div>
