@@ -32,8 +32,8 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="grid min-h-dvh w-full bg-slate-950 text-white lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]">
-      <section className="relative hidden min-h-dvh overflow-hidden bg-[#083c3b] px-10 py-12 lg:flex lg:flex-col lg:justify-between xl:px-20">
+    <main className="grid min-h-[100dvh] w-full bg-slate-950 text-white lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]">
+      <section className="relative hidden min-h-[100dvh] overflow-hidden bg-[#083c3b] px-10 py-12 lg:flex lg:flex-col lg:justify-between xl:px-20">
         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-teal-300/20 blur-3xl" />
         <div className="absolute -bottom-40 left-10 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
         <p className="relative text-xs text-white/45">Private workspace for authorized administrators.</p>
       </section>
 
-      <section className="flex min-h-dvh items-center bg-slate-950 px-6 py-10 sm:px-12 lg:px-16 xl:px-24">
+      <section className="flex min-h-[100dvh] items-center bg-slate-950 px-6 py-10 sm:px-12 lg:px-16 xl:px-24">
         <div className="w-full max-w-md">
           <div className="mb-10 lg:hidden">
             <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/20">

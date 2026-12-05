@@ -209,7 +209,7 @@ export function WelcomeScreen({ onClose }: WelcomeScreenProps) {
       )}
 
       {/* Centered login card — fixed full height, no sheet/slide */}
-      <div className="relative z-10 flex h-dvh w-full max-w-md flex-col px-5 py-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90dvh] sm:rounded-3xl">
+      <div className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col px-5 py-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:h-auto sm:max-h-[90dvh] sm:rounded-3xl">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center text-white">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-md ring-1 ring-white/20">
