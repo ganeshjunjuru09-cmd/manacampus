@@ -32,19 +32,22 @@
 - Session persistence: live Supabase session first (auto token refresh); durable cache fallback for OTP logins; live listener syncs sign-outs across tabs.
 - Onboarding reuses profile table; extended profile-save endpoint with strict validation; localStorage resume mid-flow; completion flag prevents repeat.
 - Typecheck + lint are verification gates only (3 pre-existing image-tag warnings); not sufficient proof of feature completion.
-- **Mobile dependency repair (completed):** workspace hoisting poisoned installs — always `npm install --prefix /home/project/apps/mobile` for standalone mobile installs. Fixed: removed bad `expo-asset@^58.0.21` (typo, doesn't exist for SDK 52) and `eas-cli` dep entries; deleted stale repo-root `expo-asset@58.0.21` shadow copy; added `expo-font@~13.0.4` (required by `@expo/vector-icons`) and `query-string@7.1.1` (last CJS major — v8+ is ESM-only and breaks Metro).
-- Final mobile state: `expo-asset@11.0.5`, `@expo/config-plugins@9.0.17`, `@expo/prebuild-config@8.2.0`, `expo@52.0.49`, `expo-router@4.0.22` (SDK 52 kept, no upgrade); `eas-cli` removed — use `npx eas-cli`.
-- Verification battery all passing (from `apps/mobile`): `npm install --prefix` (925 pkgs), `npx expo install --check`, `npx expo-doctor` (18/18), `npx expo export --platform android` (1,543+ modules → Hermes 3.54 MB), `npx tsc --noEmit`.
-- Legacy Capacitor `android/` folder moved to `android-capacitor-legacy/` (nothing deleted) — it confused Expo tooling; test `dist/` cleaned up.
-- **EAS blocker (unchanged, server-side):** Expo's servers hold a malformed project record for slug `manacampus` (invalid-UUID ID), causing "Project already linked" before local config is read. Fix requires user: delete the broken project at expo.dev or contact Expo support. Then `eas-cli login` + `eas init --non-interactive --account ganeshjunjuru` locally, or provide an access token. Build: `EAS_NO_VCS=1 npx eas-cli build -p android --profile preview --non-interactive`. Never invent a UUID or reuse the slug.
+- **Mobile dependency repair (completed):** workspace hoisting poisoned installs — always `npm install --prefix /home/project/apps/mobile` for standalone mobile installs. Root-level installs can wipe the mobile folder (happened once; reinstalled). `eas-cli` is not a local dep — use `npx eas-cli`.
+- Locked mobile deps: `expo@52.0.49`, `expo-router@4.0.22`, `expo-asset@11.0.5`, `@expo/config-plugins@9.0.17`, `@expo/prebuild-config@8.2.0`, `expo-font@~13.0.4`, `query-string@7.1.1` (v8+ is ESM-only, breaks Metro). SDK 52 kept — no upgrade.
+- Legacy Capacitor `android/` moved to `android-capacitor-legacy/`; local `android/` prebuild output is a validation artifact only — removed before EAS upload (EAS runs its own prebuild from app.json).
+- **"Unable to resolve module ../../App" root cause (fixed):** EAS was building from repo root instead of `apps/mobile` (Capacitor folder + hoisted root deps). Now uploads `apps/mobile` with `main: expo-router/entry` resolving correctly; routes: `_layout`, `index`, `feeds`, `blood`, `profile`, `login`. Do not add dummy `App.js`.
+- **EAS config (verified):** owner `ganeshjunjuru`, project ID `52c4b2d2-0f87-48c9-ba77-da0ebe554e92` (valid, in app.json — user-supplied; never invent a UUID), package `in.manacampus.app`, preview → APK, production → AAB with auto-increment, remote versioning on. Build command: `EAS_NO_VCS=1 npx eas-cli build -p android --profile preview --non-interactive`.
+- **Current EAS blocker (auth-only):** terminal has no Expo session (`eas-cli whoami` → not logged in, no EXPO_TOKEN). Interactive login impossible in sandbox. Needs user to either run login+build locally in `apps/mobile` or provide an access token. All local validation proven before this gate.
+- Verification battery (all passing from `apps/mobile`): standalone install, `npx expo install --check`, `npx expo-doctor` (18/18), `npx tsc --noEmit`, `npx expo export --platform android` (1,543+ modules → 3.54 MB Hermes), `npx expo prebuild --platform android` (`applicationId in.manacampus.app`, versionCode 1). Doctor passing ≠ success proof.
 - Bolt's terminal lacks grep/cut/head — use Node.js scripts for inspection.
 
 ## Open questions & assumptions
 
-- **Awaiting user confirmation:** homepage shows the blood-request card with map marker, alert rows, and no amber notice.
-- Awaiting user: EAS cloud build deferred until checks passed (now done); still needs deletion of the stale `manacampus` project on Expo's servers, then local `eas init` or an access token.
+- **Awaiting user:** Expo authentication — local `eas login` + build, or an access token in this workspace; then the single build command yields the APK URL.
+- Awaiting user confirmation: homepage blood-request card renders with map marker, alert rows, no amber notice.
 - Outstanding browser verification: marker tap panel, View link, free scrolling, Realtime update without refresh, empty-state collapse, refresh/login persistence, feed scroll-snap.
 - Only one request has coordinates → one map marker; other posts appear as alert rows only. Future requests need location + structured details for map.
 - Unknown: why Supabase build config is missing locally (no `.env`; hosting-provided env vars).
 - Email-verification flag lives only in client cache for OTP users; real email flow is future work.
 - Pre-existing security findings out of scope: permissive OTP-table policies; three admin tables with RLS but no policies — candidate future pass.
+- APK install/launch verification on device/emulator still pending (blocked on build).
