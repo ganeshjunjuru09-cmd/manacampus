@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import 'leaflet/dist/leaflet.css';
 import type * as LeafletNS from 'leaflet';
 import { Droplet, MapPin, Clock, X, ArrowRight, AlertTriangle } from 'lucide-react';
 import type { ActiveBloodRequest } from '@/hooks/use-active-blood-requests';
@@ -39,11 +40,18 @@ function expiryLabel(expiresAt: string | null): string | null {
   return `expires in ${Math.floor(hours / 24)}d`;
 }
 
-function stickyTopPx(el: HTMLElement | null): number {
-  const scope = el ?? document.documentElement;
-  const raw = getComputedStyle(scope).getPropertyValue('--ls-topbar-height');
-  const parsed = parseFloat(raw);
-  return Number.isFinite(parsed) ? parsed : 56;
+// Measure the real rendered top bar (it grows by the safe-area inset on
+// notched devices, so the CSS variable alone underestimates it).
+function topOffsetPx(): number {
+  const bar = document.querySelector('.ls-app-topbar');
+  if (bar) {
+    const bottom = bar.getBoundingClientRect().bottom;
+    if (bottom > 0) return bottom;
+  }
+  const raw = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--ls-topbar-height')
+  );
+  return Number.isFinite(raw) ? raw : 56;
 }
 
 function prefersReducedMotion(): boolean {
@@ -87,6 +95,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
     if (!card) return;
 
     let ticking = false;
+    let frame = 0;
 
     const apply = (p: number) => {
       const wrap = mapWrapRef.current;
@@ -107,7 +116,9 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         pinnedRef.current = true;
         const rect = card.getBoundingClientRect();
         sum.style.position = 'fixed';
-        sum.style.top = `${stickyTopPx(card)}px`;
+        // Below the top bar's own stacking level so it can never cover it.
+        sum.style.zIndex = '25';
+        sum.style.top = `${topOffsetPx()}px`;
         sum.style.left = `${rect.left}px`;
         sum.style.width = `${rect.width}px`;
         sum.style.height = '44px';
@@ -116,7 +127,8 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         if (spacerRef.current) spacerRef.current.style.height = '44px';
       } else if (p < 1 && pinnedRef.current) {
         pinnedRef.current = false;
-        sum.style.position = 'static';
+        sum.style.position = '';
+        sum.style.zIndex = '';
         sum.style.top = '';
         sum.style.left = '';
         sum.style.width = '';
@@ -139,7 +151,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         return;
       }
       const rect = card.getBoundingClientRect();
-      const boundary = stickyTopPx(card);
+      const boundary = topOffsetPx();
       const p = Math.min(1, Math.max(0, (boundary - rect.top) / COLLAPSE_RANGE_PX));
       apply(p);
     };
@@ -147,7 +159,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(update);
+      frame = requestAnimationFrame(update);
     };
 
     apply(0);
@@ -159,6 +171,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
     return () => {
       document.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -255,7 +268,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
             scrolls up; grows from 0 height so the expanded state is unchanged. */}
         <div
           ref={summaryRef}
-          className="z-30 flex items-center gap-2 overflow-hidden border-b border-rose-200/70 bg-card px-4 backdrop-blur dark:border-rose-900/50"
+          className="flex items-center gap-2 overflow-hidden border-b border-rose-200/70 bg-card px-4 backdrop-blur dark:border-rose-900/50"
           style={{
             height: 0,
             opacity: 0,
