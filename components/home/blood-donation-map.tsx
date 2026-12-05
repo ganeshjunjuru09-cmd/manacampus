@@ -115,6 +115,12 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
             { padding: [24, 24] }
           );
         }
+        // The container can settle after init (fonts/layout) — resync Leaflet
+        // so tiles span the full viewport instead of a clipped square.
+        setTimeout(() => map?.invalidateSize(), 150);
+        const onResize = () => map?.invalidateSize();
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
       } catch {
         if (!cancelled) setMapError('The map could not be loaded on this device.');
       }
@@ -128,7 +134,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
   if (requests.length === 0) return null;
 
   return (
-    <section aria-label="Active blood donation requests" className="px-4">
+    <section aria-label="Active blood donation requests">
       <div className="overflow-hidden rounded-2xl border border-rose-200/70 bg-card shadow-sm dark:border-rose-900/50">
         <div className="flex items-center gap-2 border-b border-rose-200/70 bg-red-50 px-4 py-2.5 dark:border-rose-900/50 dark:bg-red-950/40">
           <Droplet className="h-4 w-4 text-red-600 dark:text-red-300" />
@@ -138,8 +144,8 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         </div>
 
         {positions.length > 0 && (
-          <div className="relative h-[40dvh] min-h-52" data-interactive="true">
-            <div ref={containerRef} className="ls-leaflet-container h-full w-full bg-muted" />
+          <div className="relative h-[40dvh] min-h-52 overflow-hidden" data-interactive="true">
+            <div ref={containerRef} className="ls-leaflet-container h-full w-full" />
 
             {(tilesFailed || mapError) && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-muted text-center">
