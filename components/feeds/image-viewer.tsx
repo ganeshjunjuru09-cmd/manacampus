@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { lockScroll, unlockScroll } from '@/lib/scroll-lock';
 import { X, Share2, Download } from 'lucide-react';
 
 export interface ImageViewerProps {
@@ -114,11 +115,11 @@ export function ImageViewer({ src, alt, open, onClose }: ImageViewerProps) {
       doClose();
     };
     window.addEventListener('popstate', handlePopState);
-    document.body.style.overflow = 'hidden';
+    lockScroll('image-viewer');
 
     return () => {
       window.removeEventListener('popstate', handlePopState);
-      document.body.style.overflow = '';
+      unlockScroll('image-viewer');
     };
   }, [open, doClose]);
 

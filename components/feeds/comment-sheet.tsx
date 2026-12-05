@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { lockScroll, unlockScroll } from '@/lib/scroll-lock';
 import {
   Send,
   MessageCircle,
@@ -78,11 +79,10 @@ export function CommentSheet({ open, onOpenChange, feedId: _feedId }: CommentShe
   }, [open, comments]);
 
   useEffect(() => {
+    const key = 'comment-sheet';
     if (open) {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
+      lockScroll(key);
+      return () => unlockScroll(key);
     }
   }, [open]);
 

@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { hapticMedium } from '@/lib/haptics';
+import { lockScroll, unlockScroll } from '@/lib/scroll-lock';
 
 interface UseSheetDragOptions {
   onDismiss: () => void;
@@ -15,9 +16,9 @@ export function useSheetDrag({ onDismiss, dismissThreshold = 100, scrollContaine
   const dragStartY = useRef(0);
 
   useEffect(() => {
-    if (isDragging) {
-      document.body.style.overflow = 'hidden';
-    }
+    if (!isDragging) return;
+    lockScroll('sheet-drag');
+    return () => unlockScroll('sheet-drag');
   }, [isDragging]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
