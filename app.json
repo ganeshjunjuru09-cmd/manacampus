@@ -4,6 +4,9 @@
       "eas": {
         "projectId": "52c4b2d2-0f87-48c9-ba77-da0ebe554e92"
       }
+    },
+    "android": {
+      "package": "com.ganeshjunjuru.manacampus"
     }
   }
 }
