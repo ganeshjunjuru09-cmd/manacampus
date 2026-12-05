@@ -19,6 +19,7 @@ export type AuthStatus =
   | 'profile-complete';
 
 export type UserRole = 'student' | 'volunteer' | 'both';
+export type OnboardingAnswers = Record<string, string[]>;
 
 export interface UserProfile {
   fullName: string;
@@ -40,6 +41,9 @@ export interface UserProfile {
   gender?: string;
   username?: string;
   userId?: string;
+  onboardingAnswers?: OnboardingAnswers;
+  onboardingStep?: number;
+  onboardingCompleted?: boolean;
 }
 
 export interface AuthState {
@@ -60,6 +64,7 @@ interface AuthContextValue {
   changeMobile: () => void;
   setRole: (role: UserRole) => void;
   completeProfile: (profile: UserProfile) => void;
+  saveOnboarding: (answers: OnboardingAnswers, step: number, completed?: boolean) => Promise<boolean>;
   verifyEmail: () => void;
   logout: () => void;
   requireAuth: () => boolean;
@@ -78,6 +83,16 @@ const defaultState: AuthState = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function parseOnboardingAnswers(value: unknown): OnboardingAnswers {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([, answer]) => Array.isArray(answer) && answer.every((item) => typeof item === 'string')
+    ) as [string, string[]][]
+  );
+}
 
 function profileFromRow(row: Record<string, unknown>): UserProfile {
   return {
@@ -99,6 +114,9 @@ function profileFromRow(row: Record<string, unknown>): UserProfile {
     dateOfBirth: (row.date_of_birth as string) ?? undefined,
     gender: (row.gender as string) ?? undefined,
     userId: (row.user_id as string) ?? undefined,
+    onboardingAnswers: parseOnboardingAnswers(row.onboarding_answers),
+    onboardingStep: typeof row.onboarding_step === 'number' ? row.onboarding_step : 0,
+    onboardingCompleted: row.onboarding_completed === true,
   };
 }
 
@@ -308,6 +326,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [state, persist]
   );
 
+  const saveOnboarding = useCallback(
+    async (answers: OnboardingAnswers, step: number, completed = false) => {
+      if (!state.profile?.userId || !state.mobileNumber) return false;
+
+      try {
+        const res = await fetch('/api/profile/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: state.profile.userId,
+            mobile: state.mobileNumber,
+            onboarding_answers: answers,
+            onboarding_step: step,
+            onboarding_completed: completed,
+          }),
+        });
+
+        if (!res.ok) return false;
+
+        persist({
+          ...state,
+          profile: {
+            ...state.profile,
+            onboardingAnswers: answers,
+            onboardingStep: step,
+            onboardingCompleted: completed,
+          },
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [persist, state]
+  );
+
   const verifyEmail = useCallback(() => {
     const next: AuthState = {
       ...state,
@@ -345,6 +399,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       changeMobile,
       setRole,
       completeProfile,
+      saveOnboarding,
       verifyEmail,
       logout,
       requireAuth,
@@ -361,6 +416,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       changeMobile,
       setRole,
       completeProfile,
+      saveOnboarding,
       verifyEmail,
       logout,
       requireAuth,

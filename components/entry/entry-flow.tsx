@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { SplashScreen, shouldSkipSplash, markSplashShown } from '@/components/entry/splash-screen';
 import { WelcomeScreen } from '@/components/entry/welcome-screen';
+import { OnboardingFlow } from '@/components/entry/onboarding-flow';
 
 type Phase = 'splash' | 'welcome' | 'done';
 
@@ -15,6 +16,11 @@ export function EntryFlow({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   const isAdminRoute = pathname?.startsWith('/admin') ?? false;
+  const showOnboarding =
+    !isAdminRoute &&
+    phase === 'done' &&
+    state.status === 'profile-complete' &&
+    Boolean(state.profile && !state.profile.onboardingCompleted);
 
   useEffect(() => {
     if (isAdminRoute) {
@@ -49,7 +55,7 @@ export function EntryFlow({ children }: { children: ReactNode }) {
   }, [state.status]);
 
   useEffect(() => {
-    if (phase === 'done') {
+    if (phase === 'done' && !showOnboarding) {
       document.body.style.overflowY = 'auto';
       document.body.style.overflowX = 'hidden';
     } else {
@@ -59,7 +65,7 @@ export function EntryFlow({ children }: { children: ReactNode }) {
       document.body.style.overflowY = 'auto';
       document.body.style.overflowX = 'hidden';
     };
-  }, [phase]);
+  }, [phase, showOnboarding]);
 
   if (!hydrated) {
     return null;
@@ -67,6 +73,10 @@ export function EntryFlow({ children }: { children: ReactNode }) {
 
   if (isAdminRoute) {
     return <>{children}</>;
+  }
+
+  if (showOnboarding) {
+    return <OnboardingFlow />;
   }
 
   if (phase === 'splash') {
