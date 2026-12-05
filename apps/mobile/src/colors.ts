@@ -1,19 +1,58 @@
+// Mirrors app/globals.css :root light theme and .dark theme.
+// Source of truth: ManaCampus website design system (emerald / gold / charcoal).
+
 export const Colors = {
-  primary: '#0879E8',
-  primaryDark: '#0369A1',
-  accent: '#0B2F6B',
-  background: '#F5F8FC',
-  surface: '#FFFFFF',
-  surfaceDark: '#1E293B',
-  backgroundDark: '#0B1220',
-  textDark: '#F1F5F9',
-  textMutedDark: '#94A3B8',
-  muted: '#64748B',
-  border: '#E2E8F0',
-  danger: '#DC2626',
-  success: '#059669',
-  warning: '#D97706',
+  // Primary — Deep Royal Emerald
+  primary: '#0D4E4C',
+  primaryDark: '#0A3B3A',
+  primaryLight: '#1A6360',
+  primaryForeground: '#FFFFFF',
+
+  // Secondary — Deep Charcoal
+  secondary: '#252B31',
+  secondaryForeground: '#FFFFFF',
+
+  // Accent — Gold
+  accent: '#B8860B',
+  accentForeground: '#FFFFFF',
+
+  // Semantic
+  success: '#3A9464',
+  successForeground: '#FFFFFF',
+  warning: '#F59E0B',
+  warningForeground: '#1F1F1F',
+  destructive: '#DC2626',
+  destructiveForeground: '#FFFFFF',
+
+  // Neutrals — light theme
+  background: '#FFFFFF',
+  foreground: '#1F1F1F',
+  card: '#FFFFFF',
+  cardForeground: '#1F1F1F',
+  muted: '#F0F0F0',
+  mutedForeground: '#6B6B6B',
+  border: '#E5E5E5',
+  ring: '#0D4E4C',
+
+  // Structural dark surface (nav, gaps, separators)
+  surfaceDark: '#1A1A1E',
+  surfaceDarkForeground: '#EBEBEB',
+  gap: '#DBDBDB',
+
+  // Dark theme
+  backgroundDark: '#121212',
+  foregroundDark: '#EBEBEB',
+  cardDark: '#1A1A1A',
+  mutedDark: '#272727',
+  mutedForegroundDark: '#999999',
+  borderDark: '#2E2E2E',
+  primaryDarkTheme: '#1F6B68',
+  accentDark: '#D4A017',
+
+  // Blood urgency (web blood-request conventions)
   critical: '#DC2626',
   urgent: '#D97706',
-  moderate: '#0879E8',
-};
+  moderate: '#0D4E4C',
+} as const;
+
+export type ThemeColors = typeof Colors;

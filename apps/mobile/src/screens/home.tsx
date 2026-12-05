@@ -1,30 +1,46 @@
-import { StyleSheet, Text, View, Pressable } from 'react-native';
+import { Colors } from '@/colors';
+import { StyleSheet, Text, View, Pressable, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets as useInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { TopBar } from '@/components/top-bar';
+import { UpdatesBar } from '@/components/updates-bar';
+
+const SECTIONS = [
+  { href: '/feeds', label: 'Feeds', desc: 'Community updates & opportunities', icon: 'newspaper' as const },
+  { href: '/blood', label: 'Blood Donation', desc: 'Live requests & donor registration', icon: 'water' as const },
+  { href: '/login', label: 'Sign In', desc: 'Mobile OTP or Google', icon: 'log-in-outline' as const },
+];
 
 export function HomeScreen() {
-  const insets = useSafeAreaInsets();
+  const insets = useInsets();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Text style={styles.title}>ManaCampus</Text>
-        <Text style={styles.subtitle}>Learn, Grow, Belong</Text>
+    <View style={styles.container}>
+      <View style={{ paddingTop: insets.top }}>
+        <TopBar showBack={false} showLogo showNotifications notificationDot />
       </View>
-      <View style={styles.body}>
-        <Link href="/feeds" asChild>
-          <Pressable style={styles.card}>
-            <Text style={styles.cardTitle}>Feeds</Text>
-            <Text style={styles.cardDesc}>Browse community updates, scholarships, and opportunities</Text>
-          </Pressable>
-        </Link>
-        <Link href="/login" asChild>
-          <Pressable style={styles.cardOutline}>
-            <Text style={styles.cardTitleOutline}>Login</Text>
-            <Text style={styles.cardDescOutline}>Sign in with mobile OTP or Google</Text>
-          </Pressable>
-        </Link>
-      </View>
+
+      <ScrollView contentContainerStyle={styles.scroll} stickyHeaderIndices={undefined}>
+        <UpdatesBar text="ManaCampus — Learn, Grow, Belong" />
+
+        <View style={styles.sectionWrap}>
+          {SECTIONS.map((s) => (
+            <Link key={s.href} href={s.href} asChild>
+              <Pressable style={styles.card} android_ripple={{ color: 'rgba(13,78,76,0.08)' }}>
+                <View style={styles.iconWrap}>
+                  <Ionicons name={s.icon} size={20} color={Colors.primary} />
+                </View>
+                <View style={styles.cardText}>
+                  <Text style={styles.cardTitle}>{s.label}</Text>
+                  <Text style={styles.cardDesc}>{s.desc}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={Colors.mutedForeground} />
+              </Pressable>
+            </Link>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -32,71 +48,46 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F8FC',
+    backgroundColor: Colors.background,
   },
-  header: {
-    paddingHorizontal: 24,
-    paddingVertical: 28,
-    backgroundColor: '#0879E8',
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+  scroll: {
+    paddingBottom: 24,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: 4,
-  },
-  body: {
-    flex: 1,
-    padding: 20,
-    gap: 14,
+  sectionWrap: {
+    padding: 16,
+    gap: 12,
   },
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 22,
-    shadowColor: '#0B2F6B',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 10,
+    padding: 16,
+  },
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: 'rgba(13,78,76,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   cardTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0B2F6B',
-    marginBottom: 6,
+    fontSize: 15,
+    fontWeight: '600',
+    color: Colors.foreground,
   },
   cardDesc: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '400',
-    color: '#64748B',
-    lineHeight: 20,
-  },
-  cardOutline: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
-    borderRadius: 18,
-    padding: 22,
-  },
-  cardTitleOutline: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0879E8',
-    marginBottom: 6,
-  },
-  cardDescOutline: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#94A3B8',
-    lineHeight: 20,
+    color: Colors.mutedForeground,
   },
 });
