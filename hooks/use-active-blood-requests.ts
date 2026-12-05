@@ -6,11 +6,13 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 export interface ActiveBloodRequest {
   id: string;
   title: string;
-  description: string;
+  content: string;
+  fullContent: string | null;
   bloodGroup: string | null;
   unitsNeeded: number | null;
   urgency: 'critical' | 'urgent' | 'moderate' | null;
   hospital: string | null;
+  location: string | null;
   latitude: number | null;
   longitude: number | null;
   expiresAt: string | null;
@@ -18,7 +20,7 @@ export interface ActiveBloodRequest {
 }
 
 const SELECT_COLUMNS =
-  'id, title, description, blood_group, units_needed, urgency, hospital, latitude, longitude, expires_at, created_at';
+  'id, title, content, full_content, location, blood_group, units_needed, urgency, hospital, latitude, longitude, expires_at, created_at';
 
 export function useActiveBloodRequests() {
   const [requests, setRequests] = useState<ActiveBloodRequest[] | null>(null);
@@ -52,7 +54,9 @@ export function useActiveBloodRequests() {
         data.map((row) => ({
           id: row.id as string,
           title: row.title as string,
-          description: row.description as string,
+          content: (row.content as string | null) ?? '',
+          fullContent: (row.full_content as string | null) ?? null,
+          location: (row.location as string | null) ?? null,
           bloodGroup: (row.blood_group as string | null) ?? null,
           unitsNeeded: (row.units_needed as number | null) ?? null,
           urgency: (row.urgency as ActiveBloodRequest['urgency']) ?? null,
