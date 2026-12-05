@@ -36,7 +36,13 @@
     "extra": {
       "apiBaseUrl": "https://manacampus.org",
       "supabaseUrl": "https://dshrzotiodyqifnwbqfq.supabase.co",
-      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzaHJ6b3Rpb2R5cWlmbndicWZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzE0MDksImV4cCI6MjEwNzkwNzQwOX0.GCXOdSrUaQ2cAIUAm6wDDL8U7zue3rZQV3zvlxA8eL8"
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzaHJ6b3Rpb2R5cWlmbndicWZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzE0MDksImV4cCI6MjEwNzkwNzQwOX0.GCXOdSrUaQ2cAIUAm6wDDL8U7zue3rZQV3zvlxA8eL8",
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "52c4b2d2-0f87-48c9-ba77-da0ebe554e92"
+      }
     },
     "updates": {
       "url": "https://u.expo.dev/manacampus"
