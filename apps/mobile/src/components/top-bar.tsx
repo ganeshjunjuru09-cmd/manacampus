@@ -36,7 +36,7 @@ export function TopBar({
 
       <View style={styles.center}>
         {showLogo ? (
-          <Image source={require('../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+          <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
         ) : (
           <>
             {title ? <Text style={styles.title} numberOfLines={1}>{title}</Text> : null}

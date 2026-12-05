@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.accent,
+    color: Colors.mutedForeground,
     marginBottom: 8,
   },
   inputRow: {
@@ -270,12 +270,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 14,
     fontWeight: '500',
-    color: Colors.accent,
+    color: Colors.foreground,
   },
   errorText: {
     fontSize: 12,
     fontWeight: '500',
-    color: Colors.danger,
+    color: Colors.destructive,
     marginTop: 8,
   },
   primaryBtn: {
@@ -326,12 +326,12 @@ const styles = StyleSheet.create({
   googleBtnText: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.accent,
+    color: Colors.foreground,
   },
   otpSubtitle: {
     fontSize: 13,
     fontWeight: '500',
-    color: Colors.muted,
+    color: Colors.mutedForeground,
     marginBottom: 12,
   },
   otpInput: {
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 8,
     textAlign: 'center',
-    color: Colors.accent,
+    color: Colors.foreground,
   },
   linkText: {
     fontSize: 13,
