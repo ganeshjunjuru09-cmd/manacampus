@@ -6,6 +6,9 @@ import type * as LeafletNS from 'leaflet';
 import { Droplet, MapPin, Clock, X, ArrowRight, AlertTriangle } from 'lucide-react';
 import type { ActiveBloodRequest } from '@/hooks/use-active-blood-requests';
 
+const EXPANDED_VH = 40;
+const COLLAPSE_RANGE_PX = 200;
+
 const URGENCY_STYLES: Record<
   NonNullable<ActiveBloodRequest['urgency']>,
   { label: string; badge: string; color: string }
@@ -36,10 +39,24 @@ function expiryLabel(expiresAt: string | null): string | null {
   return `expires in ${Math.floor(hours / 24)}d`;
 }
 
+function stickyTopPx(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--ls-topbar-height');
+  const parsed = parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 56;
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const mapWrapRef = useRef<HTMLDivElement | null>(null);
+  const summaryRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletNS.Map | null>(null);
   const markersRef = useRef<LeafletNS.LayerGroup | null>(null);
+  const lastMapHeightRef = useRef(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
@@ -56,6 +73,66 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
       mapRef.current?.remove();
       mapRef.current = null;
       markersRef.current = null;
+    };
+  }, []);
+
+  // Scroll-progress collapse: direct DOM writes only, so scrolling never
+  // triggers a React re-render. The Leaflet instance is preserved; only its
+  // size is resynced while the wrapper interpolates.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const scroller =
+      (card.closest('#main-content') as HTMLElement | null) ?? null;
+    const target: HTMLElement | Window = scroller ?? window;
+
+    let ticking = false;
+
+    const apply = (p: number) => {
+      const wrap = mapWrapRef.current;
+      if (wrap) {
+        wrap.style.height = `${(1 - p) * EXPANDED_VH}dvh`;
+        const px = wrap.clientHeight;
+        if (mapRef.current && Math.abs(px - lastMapHeightRef.current) > 2) {
+          lastMapHeightRef.current = px;
+          mapRef.current.invalidateSize({ pan: false });
+        }
+      }
+      const sum = summaryRef.current;
+      if (sum) {
+        sum.style.height = `${Math.round(p * 44)}px`;
+        sum.style.opacity = p.toFixed(2);
+        sum.style.pointerEvents = p > 0.5 ? 'auto' : 'none';
+      }
+    };
+
+    const update = () => {
+      ticking = false;
+      // Reduced motion: skip interpolation entirely — keep the expanded layout.
+      if (prefersReducedMotion()) {
+        apply(0);
+        return;
+      }
+      const rect = card.getBoundingClientRect();
+      const boundary = stickyTopPx();
+      const p = Math.min(1, Math.max(0, (boundary - rect.top) / COLLAPSE_RANGE_PX));
+      apply(p);
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    apply(0);
+    target.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      target.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
@@ -82,6 +159,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
           });
           tiles.addTo(map);
           mapRef.current = map;
+          lastMapHeightRef.current = containerRef.current.clientHeight;
         }
         if (!map) return;
 
@@ -118,9 +196,6 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         // The container can settle after init (fonts/layout) — resync Leaflet
         // so tiles span the full viewport instead of a clipped square.
         setTimeout(() => map?.invalidateSize(), 150);
-        const onResize = () => map?.invalidateSize();
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
       } catch {
         if (!cancelled) setMapError('The map could not be loaded on this device.');
       }
@@ -133,9 +208,16 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
 
   if (requests.length === 0) return null;
 
+  const first = requests[0];
+  const firstUrgency = URGENCY_STYLES[first.urgency ?? 'moderate'];
+
   return (
     <section aria-label="Active blood donation requests">
-      <div className="overflow-hidden rounded-2xl border border-rose-200/70 bg-card shadow-sm dark:border-rose-900/50">
+      <div
+        ref={cardRef}
+        className="rounded-2xl border border-rose-200/70 bg-card shadow-sm dark:border-rose-900/50"
+        style={{ overflow: 'clip' }}
+      >
         <div className="flex items-center gap-2 border-b border-rose-200/70 bg-red-50 px-4 py-2.5 dark:border-rose-900/50 dark:bg-red-950/40">
           <Droplet className="h-4 w-4 text-red-600 dark:text-red-300" />
           <h2 className="text-sm font-bold text-red-900 dark:text-red-100">
@@ -143,8 +225,49 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
           </h2>
         </div>
 
+        {/* Compact summary — sticks below the top navigation once the card
+            scrolls up; grows from 0 height so the expanded state is unchanged. */}
+        <div
+          ref={summaryRef}
+          className="sticky z-20 flex items-center gap-2 overflow-hidden border-b border-rose-200/70 bg-card/95 px-4 backdrop-blur dark:border-rose-900/50"
+          style={{
+            height: 0,
+            opacity: 0,
+            pointerEvents: 'none',
+            top: 'calc(var(--ls-topbar-height, 56px) + env(safe-area-inset-top, 0px))',
+          }}
+          data-interactive="true"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 text-xs font-extrabold text-red-800 dark:bg-red-950 dark:text-red-100">
+            {first.bloodGroup ?? '—'}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold text-foreground">
+              {first.unitsNeeded
+                ? `${first.unitsNeeded} unit${first.unitsNeeded > 1 ? 's' : ''} of ${first.bloodGroup ?? ''} blood`
+                : first.title}
+            </p>
+            <p className="truncate text-[10px] font-semibold text-foreground/70">
+              {[firstUrgency.label, first.hospital].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <Link
+            href="/services/blood-donation"
+            className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+            style={{ backgroundColor: '#0879E8' }}
+            data-interactive="true"
+          >
+            View
+          </Link>
+        </div>
+
         {positions.length > 0 && (
-          <div className="relative h-[40dvh] min-h-52 overflow-hidden" data-interactive="true">
+          <div
+            ref={mapWrapRef}
+            className="relative overflow-hidden"
+            style={{ height: `${EXPANDED_VH}dvh`, minHeight: 0 }}
+            data-interactive="true"
+          >
             <div ref={containerRef} className="ls-leaflet-container h-full w-full" />
 
             {(tilesFailed || mapError) && (
