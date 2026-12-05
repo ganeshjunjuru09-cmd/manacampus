@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export type AuthStatus =
@@ -56,6 +57,10 @@ export interface AuthState {
 
 interface AuthContextValue {
   state: AuthState;
+  // True once startup session restoration has finished. Protected UI must
+  // wait for this before deciding to show a login screen, otherwise a
+  // signed-in user is briefly treated as logged out on every refresh.
+  authReady: boolean;
   pendingMobile: string | null;
   sendOtp: (mobile: string) => Promise<void>;
   verifyOtp: (code: string) => Promise<boolean>;
@@ -122,29 +127,125 @@ function profileFromRow(row: Record<string, unknown>): UserProfile {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(defaultState);
+  const [authReady, setAuthReady] = useState(false);
   const [pendingMobile, setPendingMobile] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AuthState;
-        setState(parsed);
-      }
-    } catch {
-      // ignore parse errors
-    }
-  }, []);
 
   const persist = useCallback((next: AuthState) => {
     setState(next);
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      // localStorage (not sessionStorage) so login survives refreshes and
+      // browser restarts. Cleared only by an explicit logout.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage errors
     }
   }, []);
+
+  const clearPersisted = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Startup session restoration. Two sources, checked in order:
+  // 1. The persisted OTP-auth cache (durable across restarts).
+  // 2. A real Supabase session (Google OAuth). The client auto-refreshes its
+  //    tokens, so getSession returns a live session after a refresh.
+  // The app stays in its loading state until both checks finish, so a
+  // signed-in user never sees the login screen flash.
+  useEffect(() => {
+    let cancelled = false;
+
+    const readCache = (): AuthState | null => {
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) return JSON.parse(localRaw) as AuthState;
+        // Migrate any older session-scoped cache so existing users keep
+        // their login across this update.
+        const sessionRaw = sessionStorage.getItem(STORAGE_KEY);
+        if (sessionRaw) return JSON.parse(sessionRaw) as AuthState;
+      } catch {
+        // ignore parse errors
+      }
+      return null;
+    };
+
+    const applySession = async (session: Session | null) => {
+      if (cancelled) return;
+      if (session) {
+        const mobileFromMeta =
+          (session.user.user_metadata?.mobile as string | undefined) ??
+          (session.user.user_metadata?.identifier as string | undefined) ??
+          (session.user.phone ? session.user.phone.replace(/^\+91/, '') : undefined) ??
+          null;
+
+        // The profile row is fetched through the server route: direct browser
+        // reads of the profile table are not available to the anon role for
+        // OTP-based identities, and the route already scopes by mobile.
+        let profileRow: Record<string, unknown> | null = null;
+        if (mobileFromMeta) {
+          try {
+            const res = await fetch(`/api/profile?mobile=${encodeURIComponent(mobileFromMeta)}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.profile) profileRow = data.profile as Record<string, unknown>;
+            }
+          } catch {
+            // network failure — fall through to cache below
+          }
+        }
+
+        if (cancelled) return;
+        if (profileRow) {
+          setState({
+            status: 'profile-complete',
+            mobileNumber: mobileFromMeta,
+            mobileVerified: true,
+            emailVerified: Boolean(session.user.email ?? (profileData.email as string | null)),
+            profile: profileFromRow(profileData as Record<string, unknown>),
+          });
+          setAuthReady(true);
+          return;
+        }
+      }
+      // No live Supabase session — fall back to the persisted OTP cache.
+      const cached = readCache();
+      if (cached && cached.status !== 'logged-out') {
+        setState(cached);
+      }
+      setAuthReady(true);
+    };
+
+    getSupabaseBrowserClient()
+      .auth.getSession()
+      .then(({ data }) => applySession(data.session))
+      .catch(() => {
+        if (cancelled) return;
+        const cached = readCache();
+        if (cached && cached.status !== 'logged-out') setState(cached);
+        setAuthReady(true);
+      });
+
+    // Keep in sync for the rest of the tab's life: a Supabase sign-out (or a
+    // session revoked server-side) drops the app back to logged-out and
+    // clears the cache.
+    const { data: listener } = getSupabaseBrowserClient().auth.onAuthStateChange((event, session) => {
+      if (cancelled) return;
+      if (event === 'SIGNED_OUT' || (event !== 'INITIAL_SESSION' && !session)) {
+        setState(defaultState);
+        clearPersisted();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      listener.subscription.unsubscribe();
+    };
+  }, [clearPersisted]);
 
   const sendOtp = useCallback(
     async (mobile: string) => {
@@ -195,16 +296,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const profile = data.profile ? profileFromRow(data.profile as Record<string, unknown>) : null;
 
-      const next: AuthState = {
-        ...defaultState,
-        status: profile ? 'profile-complete' : 'otp-verified',
-        mobileNumber: pendingMobile,
-        mobileVerified: true,
-        emailVerified: profile?.email ? Boolean(profile.email) : false,
-        profile,
-      };
-      persist(next);
-      return true;
+        persist({
+          ...defaultState,
+          status: profile ? 'profile-complete' : 'otp-verified',
+          mobileNumber: pendingMobile,
+          mobileVerified: true,
+          emailVerified: profile?.email ? Boolean(profile.email) : false,
+          profile,
+        });
+        return true;
       } catch {
         return false;
       }
@@ -217,29 +317,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const demoNumbers = ['9999999999', '9999999998', '9999999997'];
       if (!demoNumbers.includes(mobile)) return false;
 
-      try {
-        const next: AuthState = {
-          ...defaultState,
-          status: 'otp-verified',
-          mobileNumber: mobile,
-          mobileVerified: true,
-          emailVerified: false,
-          profile: null,
-        };
-        persist(next);
-        return true;
-      } catch {
-        const next: AuthState = {
-          ...defaultState,
-          status: 'otp-verified',
-          mobileNumber: mobile,
-          mobileVerified: true,
-          emailVerified: false,
-          profile: null,
-        };
-        persist(next);
-        return true;
-      }
+      const next: AuthState = {
+        ...defaultState,
+        status: 'otp-verified',
+        mobileNumber: mobile,
+        mobileVerified: true,
+        emailVerified: false,
+        profile: null,
+      };
+      persist(next);
+      return true;
     },
     [persist]
   );
@@ -372,11 +459,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state, persist]);
 
   const logout = useCallback(() => {
-    const supabase = getSupabaseBrowserClient();
-    supabase.auth.signOut().catch(() => {});
-    persist(defaultState);
+    // Explicitly revoke the Supabase session (Google sign-ins) and clear the
+    // persisted cache so nothing restores the login afterwards.
+    getSupabaseBrowserClient().auth.signOut().catch(() => {});
+    clearPersisted();
+    setState(defaultState);
     setPendingMobile(null);
-  }, [persist]);
+  }, [clearPersisted]);
 
   // Strict auth check — blocks every action when logged out.
   // Opens the auth gate modal and returns false.
@@ -391,6 +480,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       state,
+      authReady,
       pendingMobile,
       sendOtp,
       verifyOtp,
@@ -408,6 +498,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      authReady,
       pendingMobile,
       sendOtp,
       verifyOtp,

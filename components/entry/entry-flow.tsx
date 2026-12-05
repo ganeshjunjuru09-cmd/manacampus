@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { lockScroll, unlockScroll, releaseStaleOverlayLocks } from '@/lib/scroll-lock';
 import { SplashScreen, shouldSkipSplash, markSplashShown } from '@/components/entry/splash-screen';
 import { WelcomeScreen } from '@/components/entry/welcome-screen';
 import { OnboardingFlow } from '@/components/entry/onboarding-flow';
@@ -11,7 +12,7 @@ type Phase = 'splash' | 'welcome' | 'done';
 
 export function EntryFlow({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { state } = useAuth();
+  const { state, authReady } = useAuth();
   const [phase, setPhase] = useState<Phase>('splash');
   const [hydrated, setHydrated] = useState(false);
 
@@ -22,7 +23,11 @@ export function EntryFlow({ children }: { children: ReactNode }) {
     state.status === 'profile-complete' &&
     Boolean(state.profile && !state.profile.onboardingCompleted);
 
+  // Hold the blank loading state until session restoration finishes so a
+  // signed-in user is never briefly shown the welcome/login screen.
   useEffect(() => {
+    if (!authReady) return;
+
     if (isAdminRoute) {
       setPhase('done');
       setHydrated(true);
@@ -42,7 +47,7 @@ export function EntryFlow({ children }: { children: ReactNode }) {
       setPhase('splash');
     }
     setHydrated(true);
-  }, [state.status, isAdminRoute]);
+  }, [state.status, isAdminRoute, authReady]);
 
   const handleSplashDone = useCallback(() => {
     markSplashShown();
@@ -55,17 +60,21 @@ export function EntryFlow({ children }: { children: ReactNode }) {
   }, [state.status]);
 
   useEffect(() => {
+    const key = 'entry-flow';
     if (phase === 'done' && !showOnboarding) {
-      document.body.style.overflowY = 'auto';
-      document.body.style.overflowX = 'hidden';
+      unlockScroll(key);
     } else {
-      document.body.style.overflowY = 'hidden';
+      lockScroll(key);
     }
-    return () => {
-      document.body.style.overflowY = 'auto';
-      document.body.style.overflowX = 'hidden';
-    };
+    return () => unlockScroll(key);
   }, [phase, showOnboarding]);
+
+  // Route changes can unmount an open dialog without its exit animation
+  // running, leaving Radix's scroll lock on the body. Releasing stale overlay
+  // locks after navigation restores scrolling on the new page.
+  useEffect(() => {
+    releaseStaleOverlayLocks();
+  }, [pathname]);
 
   if (!hydrated) {
     return null;
