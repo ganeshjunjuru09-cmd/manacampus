@@ -39,8 +39,9 @@ function expiryLabel(expiresAt: string | null): string | null {
   return `expires in ${Math.floor(hours / 24)}d`;
 }
 
-function stickyTopPx(): number {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--ls-topbar-height');
+function stickyTopPx(el: HTMLElement | null): number {
+  const scope = el ?? document.documentElement;
+  const raw = getComputedStyle(scope).getPropertyValue('--ls-topbar-height');
   const parsed = parseFloat(raw);
   return Number.isFinite(parsed) ? parsed : 56;
 }
@@ -54,9 +55,11 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const mapWrapRef = useRef<HTMLDivElement | null>(null);
   const summaryRef = useRef<HTMLDivElement | null>(null);
+  const spacerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletNS.Map | null>(null);
   const markersRef = useRef<LeafletNS.LayerGroup | null>(null);
   const lastMapHeightRef = useRef(0);
+  const pinnedRef = useRef(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
@@ -83,10 +86,6 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
     const card = cardRef.current;
     if (!card) return;
 
-    const scroller =
-      (card.closest('#main-content') as HTMLElement | null) ?? null;
-    const target: HTMLElement | Window = scroller ?? window;
-
     let ticking = false;
 
     const apply = (p: number) => {
@@ -100,7 +99,32 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         }
       }
       const sum = summaryRef.current;
-      if (sum) {
+      if (!sum) return;
+      if (p >= 1 && !pinnedRef.current) {
+        // Fully collapsed: pin the summary below the nav with position:fixed.
+        // (position:sticky is structurally broken here — the swipe-pager panel
+        // has overflow-x:hidden, making it a never-scrolling scroll container.)
+        pinnedRef.current = true;
+        const rect = card.getBoundingClientRect();
+        sum.style.position = 'fixed';
+        sum.style.top = `${stickyTopPx(card)}px`;
+        sum.style.left = `${rect.left}px`;
+        sum.style.width = `${rect.width}px`;
+        sum.style.height = '44px';
+        sum.style.opacity = '1';
+        sum.style.pointerEvents = 'auto';
+        if (spacerRef.current) spacerRef.current.style.height = '44px';
+      } else if (p < 1 && pinnedRef.current) {
+        pinnedRef.current = false;
+        sum.style.position = 'static';
+        sum.style.top = '';
+        sum.style.left = '';
+        sum.style.width = '';
+        sum.style.height = `${Math.round(p * 44)}px`;
+        sum.style.opacity = p.toFixed(2);
+        sum.style.pointerEvents = p > 0.5 ? 'auto' : 'none';
+        if (spacerRef.current) spacerRef.current.style.height = '0px';
+      } else if (!pinnedRef.current) {
         sum.style.height = `${Math.round(p * 44)}px`;
         sum.style.opacity = p.toFixed(2);
         sum.style.pointerEvents = p > 0.5 ? 'auto' : 'none';
@@ -115,7 +139,7 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
         return;
       }
       const rect = card.getBoundingClientRect();
-      const boundary = stickyTopPx();
+      const boundary = stickyTopPx(card);
       const p = Math.min(1, Math.max(0, (boundary - rect.top) / COLLAPSE_RANGE_PX));
       apply(p);
     };
@@ -127,11 +151,13 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
     };
 
     apply(0);
-    target.addEventListener('scroll', onScroll, { passive: true });
+    // Capture at the document level so the listener sees scrolling from
+    // whichever container actually scrolls (main, panel, or window).
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
-      target.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('resize', onScroll);
     };
   }, []);
@@ -229,12 +255,11 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
             scrolls up; grows from 0 height so the expanded state is unchanged. */}
         <div
           ref={summaryRef}
-          className="sticky z-20 flex items-center gap-2 overflow-hidden border-b border-rose-200/70 bg-card/95 px-4 backdrop-blur dark:border-rose-900/50"
+          className="z-30 flex items-center gap-2 overflow-hidden border-b border-rose-200/70 bg-card px-4 backdrop-blur dark:border-rose-900/50"
           style={{
             height: 0,
             opacity: 0,
             pointerEvents: 'none',
-            top: 'calc(var(--ls-topbar-height, 56px) + env(safe-area-inset-top, 0px))',
           }}
           data-interactive="true"
         >
@@ -260,6 +285,9 @@ export function BloodDonationMap({ requests }: { requests: ActiveBloodRequest[] 
             View
           </Link>
         </div>
+
+        {/* Holds the summary's flow space while it is pinned fixed. */}
+        <div ref={spacerRef} style={{ height: 0 }} aria-hidden="true" />
 
         {positions.length > 0 && (
           <div
