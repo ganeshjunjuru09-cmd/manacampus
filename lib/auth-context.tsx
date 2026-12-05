@@ -205,8 +205,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             status: 'profile-complete',
             mobileNumber: mobileFromMeta,
             mobileVerified: true,
-            emailVerified: Boolean(session.user.email ?? (profileData.email as string | null)),
-            profile: profileFromRow(profileData as Record<string, unknown>),
+            emailVerified: Boolean(session.user.email ?? (profileRow.email as string | null)),
+            profile: profileFromRow(profileRow),
           });
           setAuthReady(true);
           return;
