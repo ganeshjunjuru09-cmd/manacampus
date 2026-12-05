@@ -34,9 +34,6 @@
       "expo-secure-store"
     ],
     "extra": {
-      "eas": {
-        "projectId": "manacampus"
-      },
       "apiBaseUrl": "https://manacampus.org",
       "supabaseUrl": "https://dshrzotiodyqifnwbqfq.supabase.co",
       "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzaHJ6b3Rpb2R5cWlmbndicWZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzE0MDksImV4cCI6MjEwNzkwNzQwOX0.GCXOdSrUaQ2cAIUAm6wDDL8U7zue3rZQV3zvlxA8eL8"
