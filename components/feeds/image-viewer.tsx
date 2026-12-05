@@ -107,7 +107,7 @@ export function ImageViewer({ src, alt, open, onClose }: ImageViewerProps) {
   useEffect(() => {
     if (!open) return;
 
-    window.history.pushState({ ...window.history.state, lokasathiViewer: true }, '');
+    window.history.pushState({ ...window.history.state, manacampusViewer: true }, '');
     historyEntryRef.current = true;
 
     const handlePopState = () => {

@@ -1,4 +1,4 @@
-import Colors from '@/colors';
+import { Colors } from '@/colors';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
