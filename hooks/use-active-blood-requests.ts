@@ -22,26 +22,32 @@ const SELECT_COLUMNS =
 
 export function useActiveBloodRequests() {
   const [requests, setRequests] = useState<ActiveBloodRequest[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const client = getSupabaseBrowserClient();
     let cancelled = false;
 
     async function fetchActive() {
-      const { data, error } = await client
+      // PostgREST rejects now() in filters — pass a literal ISO timestamp
+      const nowIso = new Date().toISOString();
+      const { data, error: queryError } = await client
         .from('posts')
         .select(SELECT_COLUMNS)
         .eq('category', 'blood-request')
         .eq('status', 'active')
-        .or('expires_at.is.null,expires_at.gt.now()')
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
         .order('created_at', { ascending: false })
         .limit(20);
 
       if (cancelled) return;
-      if (error || !data) {
+      if (queryError || !data) {
+        console.error('[blood-requests] query failed:', queryError?.message, queryError?.details, queryError?.hint);
+        setError(queryError?.message ?? 'Unknown query error');
         setRequests([]);
         return;
       }
+      setError(null);
       setRequests(
         data.map((row) => ({
           id: row.id as string,
@@ -76,5 +82,5 @@ export function useActiveBloodRequests() {
     };
   }, []);
 
-  return requests;
+  return { requests, error };
 }

@@ -235,7 +235,7 @@ export function StudentHomeContent({
   const { sections, isVisible } = useHomeSections();
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const router = useRouter();
-  const bloodRequests = useActiveBloodRequests();
+  const { requests: bloodRequests, error: bloodError } = useActiveBloodRequests();
 
   const renderSection = (section: HomeSectionPref): React.ReactNode => {
     const title = section.label;
@@ -374,11 +374,17 @@ export function StudentHomeContent({
           <LatestUpdatesBar />
         </div>
 
-        {/* Active blood requests — renders nothing while null or empty */}
-        {bloodRequests !== null && bloodRequests.length > 0 && (
-          <div className="mt-3">
-            <BloodDonationMap requests={bloodRequests} />
+        {/* Active blood requests — renders nothing while loading or empty */}
+        {bloodError ? (
+          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
+            Blood requests could not be loaded: {bloodError}
           </div>
+        ) : (
+          bloodRequests !== null && bloodRequests.length > 0 && (
+            <div className="mt-3">
+              <BloodDonationMap requests={bloodRequests} />
+            </div>
+          )
         )}
 
         {/* ManaCampus Hero Section */}
