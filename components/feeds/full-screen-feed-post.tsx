@@ -527,7 +527,7 @@ function FullScreenFeedPostInner({ post, active, sortMode = 'latest', postIndex 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `lokasathi-${post.feedId}.jpg`;
+      a.download = `manacampus-${post.feedId}.jpg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

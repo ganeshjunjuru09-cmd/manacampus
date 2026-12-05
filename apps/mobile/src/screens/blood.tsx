@@ -1,0 +1,294 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  Pressable,
+  RefreshControl,
+  ActivityIndicator,
+  useColorScheme,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MapView, { Marker, UrlTile } from 'react-native-maps';
+import { getSupabase } from '@/supabase';
+import { Colors } from '@/colors';
+
+interface BloodRequest {
+  id: string;
+  title: string;
+  content: string | null;
+  location: string | null;
+  blood_group: string | null;
+  units_needed: number | null;
+  urgency: string | null;
+  hospital: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  expires_at: string | null;
+  created_at: string;
+}
+
+const URGENCY_COLOR: Record<string, string> = {
+  critical: Colors.critical,
+  urgent: Colors.urgent,
+  moderate: Colors.moderate,
+};
+
+function urgencyLabel(u: string | null): string {
+  if (!u) return 'Moderate';
+  return u.charAt(0).toUpperCase() + u.slice(1);
+}
+
+function expiryLabel(expiresAt: string | null): string | null {
+  if (!expiresAt) return null;
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  if (ms <= 0) return null;
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours < 48) return `expires in ${hours}h`;
+  return `expires in ${Math.floor(hours / 24)}d`;
+}
+
+export function BloodScreen() {
+  const insets = useSafeAreaInsets();
+  const scheme = useColorScheme();
+  const dark = scheme === 'dark';
+
+  const [requests, setRequests] = useState<BloodRequest[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setError(null);
+      const supabase = getSupabase();
+      const nowIso = new Date().toISOString();
+      const { data, error: queryError } = await supabase
+        .from('posts')
+        .select(
+          'id, title, content, location, blood_group, units_needed, urgency, hospital, latitude, longitude, expires_at, created_at'
+        )
+        .eq('category', 'blood-request')
+        .eq('status', 'active')
+        .not('blood_group', 'is', null)
+        .not('units_needed', 'is', null)
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (queryError) throw queryError;
+      setRequests(data ?? []);
+    } catch (e: any) {
+      setError(e?.message ?? 'Could not load blood requests');
+      setRequests([]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    load();
+  }, [load]);
+
+  if (requests === null) {
+    return (
+      <View style={[styles.centerFill, dark ? styles.bgDark : styles.bgLight]}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+        <Text style={[styles.loadingText, dark && styles.textDark]}>Loading requests...</Text>
+      </View>
+    );
+  }
+
+  const geotagged = requests.filter(
+    (r) => r.latitude != null && r.longitude != null
+  );
+  const initialRegion =
+    geotagged.length > 0
+      ? {
+          latitude: geotagged[0].latitude!,
+          longitude: geotagged[0].longitude!,
+          latitudeDelta: 0.05,
+          longitudeDelta: 0.05,
+        }
+      : {
+          // Fallback centre (Visakhapatnam) when nothing is geotagged yet.
+          latitude: 17.6898,
+          longitude: 83.2199,
+          latitudeDelta: 0.5,
+          longitudeDelta: 0.5,
+        };
+
+  return (
+    <View
+      style={[
+        styles.container,
+        dark ? styles.bgDark : styles.bgLight,
+        { paddingTop: insets.top },
+      ]}
+    >
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Blood Donation</Text>
+        <Text style={styles.headerSubtitle}>
+          {requests.length > 0
+            ? `${requests.length} active request${requests.length > 1 ? 's' : ''}`
+            : 'No active requests'}
+        </Text>
+      </View>
+
+      {error ? (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>Blood requests could not be loaded: {error}</Text>
+        </View>
+      ) : null}
+
+      {geotagged.length > 0 && (
+        <MapView
+          style={styles.map}
+          initialRegion={initialRegion}
+          scrollEnabled
+          zoomEnabled
+        >
+          <UrlTile
+            urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            maximumZ={19}
+          />
+          {geotagged.map((r) => (
+            <Marker
+              key={r.id}
+              coordinate={{ latitude: r.latitude!, longitude: r.longitude! }}
+              title={`${r.blood_group ?? ''} · ${urgencyLabel(r.urgency)}`}
+              description={[r.hospital, r.location].filter(Boolean).join(', ')}
+              pinColor={URGENCY_COLOR[r.urgency ?? 'moderate'] ?? Colors.moderate}
+            />
+          ))}
+        </MapView>
+      )}
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[Colors.primary]}
+            tintColor={Colors.primary}
+          />
+        }
+      >
+        {requests.length === 0 && !error ? (
+          <View style={[styles.emptyCard, dark ? styles.cardDark : styles.cardLight]}>
+            <Text style={[styles.emptyTitle, dark && styles.textDark]}>
+              No active blood requests
+            </Text>
+            <Text style={[styles.emptySubtitle, dark && styles.textMutedDark]}>
+              When someone in the community needs blood, it will appear here.
+            </Text>
+          </View>
+        ) : null}
+
+        {requests.map((r) => {
+          const urgencyColor = URGENCY_COLOR[r.urgency ?? 'moderate'] ?? Colors.moderate;
+          const exp = expiryLabel(r.expires_at);
+          return (
+            <View key={r.id} style={[styles.card, dark ? styles.cardDark : styles.cardLight]}>
+              <View style={styles.cardTopRow}>
+                <View style={[styles.bloodChip, { backgroundColor: urgencyColor }]}>
+                  <Text style={styles.bloodChipText}>{r.blood_group ?? '—'}</Text>
+                  {r.units_needed != null && (
+                    <Text style={styles.bloodChipUnits}>
+                      {r.units_needed} unit{r.units_needed > 1 ? 's' : ''}
+                    </Text>
+                  )}
+                </View>
+                <View style={styles.cardMeta}>
+                  <View style={[styles.urgencyBadge, { backgroundColor: `${urgencyColor}22` }]}>
+                    <Text style={[styles.urgencyText, { color: urgencyColor }]}>
+                      {urgencyLabel(r.urgency)}
+                    </Text>
+                  </View>
+                  {exp ? <Text style={[styles.expText, dark && styles.textMutedDark]}>{exp}</Text> : null}
+                </View>
+              </View>
+              <Text style={[styles.cardTitle, dark && styles.textDark]} numberOfLines={2}>
+                {r.units_needed
+                  ? `${r.units_needed} unit${r.units_needed > 1 ? 's' : ''} of ${r.blood_group ?? ''} blood needed`
+                  : r.title}
+                {r.hospital ? ` — ${r.hospital}` : ''}
+              </Text>
+              {r.content ? (
+                <Text
+                  style={[styles.cardDesc, dark && styles.textMutedDark]}
+                  numberOfLines={2}
+                >
+                  {r.content}
+                </Text>
+              ) : null}
+            </View>
+          );
+        })}
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  bgLight: { backgroundColor: Colors.background },
+  bgDark: { backgroundColor: Colors.backgroundDark },
+  textDark: { color: Colors.textDark },
+  textMutedDark: { color: Colors.textMutedDark },
+  centerFill: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+  loadingText: { fontSize: 14, fontWeight: '600', color: Colors.muted },
+  header: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: Colors.danger,
+  },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  headerSubtitle: { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+  errorBanner: {
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 10,
+  },
+  errorText: { fontSize: 13, fontWeight: '500', color: '#92400E' },
+  map: { width: '100%', height: 220 },
+  scrollView: { flex: 1 },
+  listContent: { padding: 16, gap: 14 },
+  emptyCard: { borderRadius: 16, padding: 24, alignItems: 'center' },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.accent },
+  emptySubtitle: { fontSize: 13, color: Colors.muted, marginTop: 6, textAlign: 'center' },
+  card: {
+    borderRadius: 16,
+    padding: 16,
+    gap: 8,
+  },
+  cardLight: { backgroundColor: Colors.surface },
+  cardDark: { backgroundColor: Colors.surfaceDark },
+  cardTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bloodChip: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bloodChipText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  bloodChipUnits: { fontSize: 9, fontWeight: '600', color: 'rgba(255,255,255,0.9)' },
+  cardMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  urgencyBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  urgencyText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
+  expText: { fontSize: 11, fontWeight: '500', color: Colors.muted },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: Colors.accent, lineHeight: 21 },
+  cardDesc: { fontSize: 13, color: Colors.muted, lineHeight: 18 },
+});

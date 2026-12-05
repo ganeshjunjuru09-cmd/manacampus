@@ -11,7 +11,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 import { getSupabase, SecureStore } from '@/supabase';
+import { Colors } from '@/colors';
+
+const API_BASE_URL =
+  Constants.expoConfig?.extra?.apiBaseUrl ?? 'https://manacampus.org';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -22,7 +27,6 @@ export default function LoginScreen() {
   const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [demoOtp, setDemoOtp] = useState<string | null>(null);
 
   const supabase = getSupabase();
 
@@ -34,23 +38,25 @@ export default function LoginScreen() {
     setError('');
     setLoading(true);
     try {
-      // Fetch the demo OTP code from the database
-      const { data } = await supabase
-        .from('otps')
-        .select('code')
-        .eq('identifier', mobile)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (data?.code) setDemoOtp(data.code);
+      // Same OTP flow as the website: send-otp creates the code,
+      // verify-otp validates it. No parallel auth system.
+      const res = await fetch(`${API_BASE_URL}/api/auth/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: mobile }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error ?? 'Could not send code. Please try again.');
+        return;
+      }
       setStep('otp');
     } catch {
-      setError('Could not verify. Please try again.');
+      setError('Could not reach the server. Check your connection.');
     } finally {
       setLoading(false);
     }
-  }, [mobile, supabase]);
+  }, [mobile]);
 
   const handleVerifyOtp = useCallback(async () => {
     if (!/^\d{6}$/.test(otp)) {
@@ -60,42 +66,28 @@ export default function LoginScreen() {
     setError('');
     setLoading(true);
     try {
-      const { data, error: verifyError } = await supabase
-        .from('otps')
-        .select('id, code, expires_at')
-        .eq('identifier', mobile)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (verifyError || !data) {
-        setError('No OTP found for this number');
-        setLoading(false);
-        return;
-      }
-      if (data.code !== otp) {
-        setError('Invalid code');
-        setLoading(false);
-        return;
-      }
-      if (new Date(data.expires_at) < new Date()) {
-        setError('Code expired');
-        setLoading(false);
+      const res = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: mobile, code: otp }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error ?? 'Verification failed');
         return;
       }
 
-      // Store session securely
+      // Store identity + sign-in state securely on the device.
       await SecureStore.setItemAsync('manacampus-mobile', mobile);
       await SecureStore.setItemAsync('manacampus-auth', 'verified');
 
-      // Navigate to feeds
-      router.replace('/feeds');
+      router.replace('/');
     } catch {
       setError('Verification failed');
     } finally {
       setLoading(false);
     }
-  }, [mobile, otp, supabase, router]);
+  }, [mobile, otp, router]);
 
   const handleGoogleSignIn = useCallback(async () => {
     setLoading(true);
@@ -103,7 +95,7 @@ export default function LoginScreen() {
       await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: 'manacampus://feeds',
+          redirectTo: 'manacampus://',
         },
       });
     } catch {
@@ -120,7 +112,7 @@ export default function LoginScreen() {
     >
       <View style={styles.topPanel}>
         <View style={styles.logoBadge}>
-          <Text style={styles.logoEmoji}>L</Text>
+          <Text style={styles.logoEmoji}>M</Text>
         </View>
         <Text style={styles.appName}>ManaCampus</Text>
         <Text style={styles.tagline}>Learn, Grow, Belong</Text>
@@ -181,11 +173,6 @@ export default function LoginScreen() {
               value={otp}
               onChangeText={(v) => setOtp(v.replace(/\D/g, '').slice(0, 6))}
             />
-            {demoOtp && (
-              <View style={styles.demoOtpBanner}>
-                <Text style={styles.demoOtpText}>Your OTP: {demoOtp}</Text>
-              </View>
-            )}
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
             <Pressable
               style={styles.primaryBtn}
@@ -198,7 +185,7 @@ export default function LoginScreen() {
                 <Text style={styles.primaryBtnText}>Verify &amp; Continue</Text>
               )}
             </Pressable>
-            <Pressable onPress={() => { setStep('mobile'); setOtp(''); setError(''); setDemoOtp(null); }}>
+            <Pressable onPress={() => { setStep('mobile'); setOtp(''); setError(''); }}>
               <Text style={styles.linkText}>Change number</Text>
             </Pressable>
           </>
@@ -211,11 +198,11 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F8FC',
+    backgroundColor: Colors.background,
   },
   topPanel: {
     height: '38%',
-    backgroundColor: '#0879E8',
+    backgroundColor: Colors.primary,
     justifyContent: 'flex-end',
     paddingHorizontal: 28,
     paddingBottom: 28,
@@ -249,21 +236,21 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 28,
     marginTop: -20,
-    backgroundColor: '#F5F8FC',
+    backgroundColor: Colors.background,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0B2F6B',
+    color: Colors.accent,
     marginBottom: 8,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     backgroundColor: '#F8FAFC',
     overflow: 'hidden',
@@ -272,9 +259,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.muted,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
+    borderRightColor: Colors.border,
     paddingVertical: 14,
   },
   input: {
@@ -283,16 +270,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 14,
     fontWeight: '500',
-    color: '#0B2F6B',
+    color: Colors.accent,
   },
   errorText: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#DC2626',
+    color: Colors.danger,
     marginTop: 8,
   },
   primaryBtn: {
-    backgroundColor: '#0879E8',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
@@ -312,7 +299,7 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.border,
   },
   dividerText: {
     fontSize: 11,
@@ -326,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
@@ -339,17 +326,17 @@ const styles = StyleSheet.create({
   googleBtnText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#0B2F6B',
+    color: Colors.accent,
   },
   otpSubtitle: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.muted,
     marginBottom: 12,
   },
   otpInput: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     backgroundColor: '#F8FAFC',
     paddingVertical: 16,
@@ -358,25 +345,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 8,
     textAlign: 'center',
-    color: '#0B2F6B',
-  },
-  demoOtpBanner: {
-    backgroundColor: '#D1FAE5',
-    borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    marginTop: 12,
-    alignSelf: 'center',
-  },
-  demoOtpText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#065F46',
+    color: Colors.accent,
   },
   linkText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0879E8',
+    color: Colors.primary,
     textAlign: 'center',
     marginTop: 14,
   },

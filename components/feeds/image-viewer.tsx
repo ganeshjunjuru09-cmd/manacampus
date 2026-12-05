@@ -342,7 +342,7 @@ export function ImageViewer({ src, alt, open, onClose }: ImageViewerProps) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'lokasathi-image.jpg';
+      a.download = 'manacampus-image.jpg';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

@@ -3,7 +3,7 @@
 import { type FeedPost } from '@/lib/feeds-data';
 
 const BRAND_TEXT = 'ManaCampus';
-const BRAND_URL_TEXT = 'lokasathi.org';
+const BRAND_URL_TEXT = 'manacampus.org';
 
 /**
  * Generates a branded share image by compositing the post image
@@ -96,7 +96,7 @@ export async function sharePostWithBranding(post: FeedPost): Promise<void> {
       try {
         const response = await fetch(branded);
         const blob = await response.blob();
-        const file = new File([blob], 'lokasathi-share.png', { type: 'image/png' });
+        const file = new File([blob], 'manacampus-share.png', { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: `ManaCampus — ${title}`,
