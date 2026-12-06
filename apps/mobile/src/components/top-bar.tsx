@@ -1,5 +1,5 @@
 import { Colors } from '@/colors';
-import { View, Text, Image, Pressable, StyleSheet, Linking } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet, Linking, useColorScheme } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -12,6 +12,7 @@ interface TopBarProps {
   subtitle?: string;
   showNotifications?: boolean;
   notificationDot?: boolean;
+  showProfile?: boolean;
   showWhatsApp?: boolean;
   whatsappUrl?: string;
 }
@@ -23,16 +24,18 @@ export function TopBar({
   subtitle,
   showNotifications = false,
   notificationDot = false,
+  showProfile = false,
   showWhatsApp = false,
   whatsappUrl = 'https://wa.me/',
 }: TopBarProps) {
   const router = useRouter();
+  const dark = useColorScheme() === 'dark';
 
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, dark && styles.barDark]}>
       {showBack ? (
         <Pressable style={styles.backBtn} onPress={() => router.back()} hitSlop={8}>
-          <Ionicons name="chevron-back" size={20} color={Colors.foreground} />
+          <Ionicons name="chevron-back" size={20} color={dark ? Colors.foregroundDark : Colors.foreground} />
         </Pressable>
       ) : (
         <View style={styles.spacer} />
@@ -43,7 +46,7 @@ export function TopBar({
           <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
         ) : (
           <>
-            {title ? <Text style={styles.title} numberOfLines={1}>{title}</Text> : null}
+                {title ? <Text style={[styles.title, dark && styles.titleDark]} numberOfLines={1}>{title}</Text> : null}
             {subtitle ? <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text> : null}
           </>
         )}
@@ -58,13 +61,18 @@ export function TopBar({
               Linking.openURL(whatsappUrl).catch(() => {})
             }
           >
-            <Ionicons name="logo-whatsapp" size={18} color={Colors.mutedForeground} />
+            <Ionicons name="logo-whatsapp" size={18} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
           </Pressable>
         ) : null}
         {showNotifications ? (
           <Pressable style={styles.bell} hitSlop={8} onPress={() => router.push('/feeds')}>
-            <Ionicons name="notifications-outline" size={18} color={Colors.mutedForeground} />
+            <Ionicons name="notifications-outline" size={18} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
             {notificationDot ? <View style={styles.bellDot} /> : null}
+          </Pressable>
+        ) : null}
+        {showProfile ? (
+          <Pressable style={styles.bell} hitSlop={8} onPress={() => router.push('/profile')}>
+            <Ionicons name="person-circle-outline" size={20} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
           </Pressable>
         ) : null}
       </View>
@@ -113,6 +121,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.mutedForeground,
     lineHeight: 14,
+  },
+  titleDark: { color: Colors.foregroundDark },
+  barDark: {
+    backgroundColor: '#16181B',
+    borderBottomColor: Colors.borderDark,
   },
   actions: {
     flexDirection: 'row',
