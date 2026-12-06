@@ -38,16 +38,16 @@
 - **EAS config (verified):** owner `ganeshjunjuru`, project ID `52c4b2d2-0f87-48c9-ba77-da0ebe554e92`, package `in.manacampus.app`, preview → APK, production → AAB auto-increment, remote versioning. Build: `EAS_NO_VCS=1 npx eas-cli build -p android --profile preview --non-interactive` from `apps/mobile`.
 - **EAS blocker (unchanged):** terminal has no Expo session; user must run login+build locally and has instructed not to be asked for manual diagnostics or credentials. Local validation passes: expo-doctor 18/18, tsc clean, Hermes export.
 - Bolt terminal lacks grep/cut/head — use Node.js scripts for inspection. Run Android and Web bundle checks independently when touching shared mobile files.
+- **Bottom navigation (latest):** five positions — Home, Feeds, raised emerald Create (+) center button, Search, Community. Create opens a bottom sheet: quick actions (Blood Request, Community Event, Volunteer, Announcement) + "More" grid of ten real destinations (Students, Opportunities, Services, Discover, Health, Legal, Government, Help, Saved, Profile) — no placeholder links.
+- **Blood screen rebuilt:** map keeps fixed height, never resized/reloaded; details panel is a draggable overlay over the map (handle drag up to expand to just below the red header, independently scrollable; pull down to peek). Markers/center/zoom preserved since map stays mounted. Root cause of old bug: map+list stacked vertically instead of overlay.
+- **Homepage redesign (latest):** fixed clean top bar (profile + notifications), prominent search bar, updates ticker, emerald hero, plus live-data sections: Campus & College Discovery (`colleges`), Trending Feeds (`posts`), Upcoming Campus Events (`community_events`), Jobs & Internships (`student_jobs`/`student_internships`), Community Highlights, Service Shortcuts. All real Supabase data (hardcoded demo cards removed); pull-to-refresh; amber error notice; empty tables auto-hide their section. Full light/dark theme support including top bar.
+- All three latest mobile updates verified: tsc clean, Android bundle exports with Hermes bytecode, web bundle builds — from `apps/mobile` (shell resets between calls; run exports from that directory).
 
 ## Open questions & assumptions
 
-- **Awaiting user review:** Blood Donation map-split fix (native map intact, web fallback in place). Home rebuild also pending visual device review; approval gates further screen work.
+- **Awaiting user review:** Blood Donation map drag-gesture behavior on a real touchscreen (builds verified, physical gestures not testable); Home rebuild pending visual device review; approval gates further screen work.
+- New home sections depend on rows existing in `colleges`, `community_events`, `student_jobs`, `student_internships` — sections auto-hide when a table is empty.
 - Home blood-request card: map portion simplified to rows only (no embedded map); user to decide if map should be added. Only one post has coordinates → one marker would show.
 - "Customize Home" button opens the website's customization page; native sheet deferred (one-screen rule).
-- "For You"/"Nearby" use the same starter content the website ships with, not invented dummy data.
 - Mobile Search and Saved screens remain placeholders.
-- Outstanding verification items: marker tap panel, Realtime updates without refresh, empty-state collapse, refresh/login persistence, feed scroll-snap.
-- Unknown: why Supabase build config is missing locally (no `.env`; hosting-provided env vars); mobile's Supabase env mechanism undocumented.
-- Email-verification flag lives only in client cache for OTP users; real email flow is future work.
-- Pre-existing security findings out of scope: permissive OTP-table policies; three admin tables with RLS but no policies.
-- Device/emulator APK install-launch verification pending (blocked on EAS build).
+- Outstanding verification items…
