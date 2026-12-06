@@ -46,7 +46,7 @@
       }
     },
     "updates": {
-      "url": "https://u.expo.dev/52c4b2d2-0f87-48c9-ba77-da0ebe554e92"
+     "enabled": false
     },
     "runtimeVersion": {
       "policy": "appVersion"
