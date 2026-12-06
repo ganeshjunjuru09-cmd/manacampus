@@ -10,9 +10,9 @@ import {
   useColorScheme,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import MapView, { Marker, UrlTile } from 'react-native-maps';
 import { getSupabase } from '@/supabase';
 import { Colors } from '@/colors';
+import { BloodMap } from './BloodMap';
 
 interface BloodRequest {
   id: string;
@@ -39,6 +39,7 @@ function urgencyLabel(u: string | null): string {
   if (!u) return 'Moderate';
   return u.charAt(0).toUpperCase() + u.slice(1);
 }
+void urgencyLabel;
 
 function expiryLabel(expiresAt: string | null): string | null {
   if (!expiresAt) return null;
@@ -147,26 +148,10 @@ export function BloodScreen() {
       ) : null}
 
       {geotagged.length > 0 && (
-        <MapView
-          style={styles.map}
+        <BloodMap
+          requests={geotagged}
           initialRegion={initialRegion}
-          scrollEnabled
-          zoomEnabled
-        >
-          <UrlTile
-            urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maximumZ={19}
-          />
-          {geotagged.map((r) => (
-            <Marker
-              key={r.id}
-              coordinate={{ latitude: r.latitude!, longitude: r.longitude! }}
-              title={`${r.blood_group ?? ''} · ${urgencyLabel(r.urgency)}`}
-              description={[r.hospital, r.location].filter(Boolean).join(', ')}
-              pinColor={URGENCY_COLOR[r.urgency ?? 'moderate'] ?? Colors.moderate}
-            />
-          ))}
-        </MapView>
+        />
       )}
 
       <ScrollView
