@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TICKER_ITEMS } from '@/home-data';
 
 const DISMISS_KEY = 'lokasathi-updates-bar-dismissed';

@@ -1,5 +1,5 @@
 import { Colors } from '@/colors';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -12,6 +12,8 @@ interface TopBarProps {
   subtitle?: string;
   showNotifications?: boolean;
   notificationDot?: boolean;
+  showWhatsApp?: boolean;
+  whatsappUrl?: string;
 }
 
 export function TopBar({
@@ -21,6 +23,8 @@ export function TopBar({
   subtitle,
   showNotifications = false,
   notificationDot = false,
+  showWhatsApp = false,
+  whatsappUrl = 'https://wa.me/',
 }: TopBarProps) {
   const router = useRouter();
 
@@ -46,6 +50,17 @@ export function TopBar({
       </View>
 
       <View style={styles.actions}>
+        {showWhatsApp ? (
+          <Pressable
+            style={styles.bell}
+            hitSlop={8}
+            onPress={() =>
+              Linking.openURL(whatsappUrl).catch(() => {})
+            }
+          >
+            <Ionicons name="logo-whatsapp" size={18} color={Colors.mutedForeground} />
+          </Pressable>
+        ) : null}
         {showNotifications ? (
           <Pressable style={styles.bell} hitSlop={8} onPress={() => router.push('/feeds')}>
             <Ionicons name="notifications-outline" size={18} color={Colors.mutedForeground} />
