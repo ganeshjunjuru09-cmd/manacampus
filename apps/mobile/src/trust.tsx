@@ -42,7 +42,7 @@ export const trustConfig: Record<TrustBadgeType, TrustBadgeConfig> = {
   'verified-info': {
     label: 'Verified Information',
     teluguLabel: 'ధృవీకృత సమాచారం',
-    icon: 'document-checkmark-outline',
+    icon: 'document-attach-outline',
     color: Colors.secondary,
     bg: 'rgba(37,43,49,0.1)',
     border: 'rgba(37,43,49,0.3)',

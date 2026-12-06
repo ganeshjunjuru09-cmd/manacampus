@@ -20,7 +20,7 @@ const QUICK_LINKS: { label: string; href: string; icon: Ionicon; color: string; 
 const CATEGORIES: { label: string; href: string; icon: Ionicon; color: string; bg: string }[] = [
   { label: 'Private Jobs', href: '/student/jobs', icon: 'briefcase', color: '#0879E8', bg: 'rgba(8,121,232,0.06)' },
   { label: 'Campus Placements', href: '/student/internships', icon: 'people', color: '#0B2F6B', bg: 'rgba(11,47,107,0.06)' },
-  { label: 'Government Jobs', href: '/government', icon: 'landmark', color: '#FFA500', bg: 'rgba(255,165,0,0.06)' },
+  { label: 'Government Jobs', href: '/government', icon: 'business', color: '#FFA500', bg: 'rgba(255,165,0,0.06)' },
   { label: 'Internships', href: '/student/internships', icon: 'school', color: '#0879E8', bg: 'rgba(8,121,232,0.06)' },
   { label: 'Colleges & Courses', href: '/student/colleges', icon: 'book', color: '#0B2F6B', bg: 'rgba(11,47,107,0.06)' },
   { label: 'Scholarships', href: '/student/scholarships', icon: 'ribbon', color: '#FFA500', bg: 'rgba(255,165,0,0.06)' },

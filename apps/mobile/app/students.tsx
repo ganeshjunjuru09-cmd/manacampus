@@ -1,6 +1,7 @@
 // Mirrors app/students/page.tsx — sectioned hub with ResourceCards.
 import { HubScreen, type HubSection } from '@/components/hub-screen';
-import { scholarships, studentJobs, admissions, examResults, studentInternships, certificateCourses } from '@/data/student-data';
+import { scholarships } from '@/data/mock-data';
+import { studentJobs, admissions, examResults, studentInternships, certificateCourses } from '@/data/student-data';
 
 const sections: HubSection[] = [
   {

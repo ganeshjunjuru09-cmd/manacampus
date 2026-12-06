@@ -1,11 +1,10 @@
 // Detail configurations copied 1:1 from the website's [id] pages.
-import type { ComponentProps } from 'react';
-import { ItemDetail } from '@/components/item-detail';
+import { ItemDetail, type ItemDetailProps } from '@/components/item-detail';
 import { studentJobs, studentInternships, admissions, examResults, cetExams, certificateCourses, bookResources, institutions, governmentSchemes } from '@/data/student-data';
 import { scholarships } from '@/data/mock-data';
 import { volunteerOpportunities, donationDrives } from '@/data/volunteer-data';
 
-type DetailProps = Omit<ComponentProps<typeof ItemDetail>, 'children'>;
+type DetailProps = Omit<ItemDetailProps, 'children'>;
 
 export const DETAILS: Record<string, (id: string) => DetailProps | undefined> = {
   '/student/jobs': (id) => {

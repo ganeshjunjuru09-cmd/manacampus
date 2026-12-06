@@ -7,12 +7,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { TrustBadge, type TrustBadgeType } from '@/trust';
 
-interface DetailField {
+export interface DetailField {
   label: string;
   value: string;
 }
 
-interface ItemDetailProps {
+export interface ItemDetailProps {
   backHref: string;
   backLabel: string;
   title: string;
