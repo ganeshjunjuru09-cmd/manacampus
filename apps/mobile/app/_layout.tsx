@@ -1,6 +1,10 @@
+
 import { Stack } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { BottomNav } from '@/bottom-nav';
 import { Colors } from '@/colors';
 
@@ -42,7 +46,7 @@ const SCREENS = [
   'help/emergency-resources',
 ];
 
-export default function RootLayout() {
+function AppLayout() {
   const insets = useSafeAreaInsets();
 
   return (
@@ -55,6 +59,14 @@ export default function RootLayout() {
       <BottomNav />
       <View style={{ height: insets.bottom }} />
     </View>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AppLayout />
+    </SafeAreaProvider>
   );
 }
 
