@@ -1,0 +1,287 @@
+// Central registry mapping every website CategoryListing route to its
+// native screen config. Item mapping is copied 1:1 from app/**/page.tsx.
+import type { ListingItem, FilterOption } from '@/components/category-listing';
+import { studentJobs, studentInternships, admissions, examResults, cetExams, certificateCourses, bookResources, institutions, governmentSchemes } from '@/data/student-data';
+import { scholarships } from '@/data/mock-data';
+import { volunteerOpportunities, donationDrives } from '@/data/volunteer-data';
+
+export interface ListingConfig {
+  title: string;
+  teluguTitle?: string;
+  description?: string;
+  items: ListingItem[];
+  filters?: FilterOption[];
+  searchPlaceholder?: string;
+  emptyMessage?: string;
+}
+
+export const LISTINGS: Record<string, ListingConfig> = {
+  '/student/jobs': {
+    title: 'Jobs',
+    teluguTitle: 'ఉద్యోగాలు',
+    description: 'Job opportunities for students and graduates across Andhra Pradesh.',
+    searchPlaceholder: 'Search jobs...',
+    filters: [
+      { label: 'Healthcare', value: 'Healthcare' },
+      { label: 'Government', value: 'Government' },
+      { label: 'IT / Software', value: 'IT / Software' },
+      { label: 'Banking', value: 'Banking' },
+    ],
+    items: studentJobs.map((j) => ({
+      id: j.id,
+      title: j.title,
+      description: `${j.organization} · ${j.salaryRange}`,
+      href: `/student/jobs/${j.id}`,
+      badge: j.category,
+      trustBadgeType: j.trustBadge,
+      meta: [
+        { icon: 'location' as const, text: j.location },
+        { icon: 'date' as const, text: j.type },
+      ],
+      actionLabel: 'View Details',
+    })),
+  },
+  '/student/internships': {
+    title: 'Internships',
+    teluguTitle: 'ఇంటర్న్‌షిప్‌లు',
+    description: 'Internship opportunities for students in Andhra Pradesh.',
+    searchPlaceholder: 'Search internships...',
+    filters: [
+      { label: 'IT / Data', value: 'IT / Data' },
+      { label: 'IT / Web', value: 'IT / Web' },
+      { label: 'Marketing', value: 'Marketing' },
+      { label: 'Civil', value: 'Civil' },
+    ],
+    items: studentInternships.map((i) => ({
+      id: i.id,
+      title: i.title,
+      description: `${i.company} · ${i.stipend} · ${i.duration}`,
+      href: `/student/internships/${i.id}`,
+      badge: i.category,
+      trustBadgeType: i.trustBadge,
+      meta: [{ icon: 'location' as const, text: i.location }],
+      actionLabel: 'View Details',
+    })),
+  },
+  '/student/scholarships': {
+    title: 'Scholarships',
+    teluguTitle: 'వృత్తులు',
+    description: 'Find and apply for scholarships available to students in Andhra Pradesh.',
+    searchPlaceholder: 'Search scholarships...',
+    filters: [
+      { label: 'Merit', value: 'merit' },
+      { label: 'Need', value: 'need' },
+      { label: 'Minority', value: 'minority' },
+      { label: 'Disability', value: 'disability' },
+      { label: 'Sports', value: 'sports' },
+    ],
+    items: scholarships.map((s) => ({
+      id: s.id,
+      title: s.name,
+      teluguTitle: s.teluguName,
+      description: `${s.amount} · ${s.provider}`,
+      href: `/student/scholarships/${s.id}`,
+      badge: s.category,
+      trustBadgeType: s.trustBadge,
+      meta: [{ icon: 'date' as const, text: `Deadline: ${s.deadline}` }],
+      actionLabel: 'Apply Now',
+    })),
+  },
+  '/student/admissions': {
+    title: 'Admissions',
+    teluguTitle: 'ప్రవేశాలు',
+    description: 'Current admission opportunities across Andhra Pradesh colleges and universities.',
+    searchPlaceholder: 'Search admissions...',
+    filters: [
+      { label: 'Engineering', value: 'Engineering' },
+      { label: 'Undergraduate', value: 'Undergraduate' },
+      { label: 'Management', value: 'Management' },
+      { label: 'Pharmacy', value: 'Pharmacy' },
+    ],
+    items: admissions.map((a) => ({
+      id: a.id,
+      title: a.title,
+      teluguTitle: a.teluguTitle,
+      description: `${a.institution} · ${a.location}`,
+      href: `/student/admissions/${a.id}`,
+      badge: a.category,
+      trustBadgeType: a.trustBadge,
+      meta: [
+        { icon: 'location' as const, text: a.location },
+        { icon: 'date' as const, text: `Deadline: ${a.deadline}` },
+      ],
+      actionLabel: 'View Details',
+    })),
+  },
+  '/student/exam-results': {
+    title: 'Exam Results',
+    teluguTitle: 'పరీక్షా ఫలితాలు',
+    description: 'Check exam results from AP boards, universities, and entrance tests.',
+    searchPlaceholder: 'Search exam results...',
+    filters: [
+      { label: 'Secondary', value: 'Secondary' },
+      { label: 'Intermediate', value: 'Intermediate' },
+      { label: 'Entrance', value: 'Entrance' },
+      { label: 'University', value: 'University' },
+    ],
+    items: examResults.map((r) => ({
+      id: r.id,
+      title: r.examName,
+      teluguTitle: r.teluguName,
+      description: `${r.board} · ${r.category}`,
+      href: `/student/exam-results/${r.id}`,
+      badge: r.category,
+      trustBadgeType: r.trustBadge,
+      meta: [{ icon: 'date' as const, text: `Result: ${r.resultDate}` }],
+      actionLabel: r.status === 'announced' ? 'Check Result' : 'Coming Soon',
+    })),
+  },
+  '/student/exams-cets': {
+    title: 'Exams & CETs',
+    teluguTitle: 'పరీక్షలు & సిఈటి',
+    description: 'All Andhra Pradesh Common Entrance Tests — schedules, application dates, and official links.',
+    searchPlaceholder: 'Search CETs...',
+    items: cetExams.map((c) => ({
+      id: c.id,
+      title: c.name,
+      teluguTitle: c.teluguName,
+      description: c.fullName,
+      href: `/student/exams-cets/${c.id}`,
+      badge: c.category,
+      trustBadgeType: c.trustBadge,
+      meta: [{ icon: 'date' as const, text: `Exam: ${c.examDate}` }],
+      actionLabel: 'View Details',
+    })),
+  },
+  '/student/certificate-courses': {
+    title: 'Certificate Courses',
+    teluguTitle: 'ధృవీపత్రం కోర్సులు',
+    description: 'Free and affordable certification courses from APSSDC, NIELIT, PMKVY, and more.',
+    searchPlaceholder: 'Search courses...',
+    filters: [
+      { label: 'IT / Programming', value: 'IT / Programming' },
+      { label: 'IT / Web', value: 'IT / Web' },
+      { label: 'Marketing', value: 'Marketing' },
+      { label: 'Accounting', value: 'Accounting' },
+      { label: 'Soft Skills', value: 'Soft Skills' },
+    ],
+    items: certificateCourses.map((c) => ({
+      id: c.id,
+      title: c.title,
+      description: `${c.provider} · ${c.duration} · ${c.mode}`,
+      href: `/student/certificate-courses/${c.id}`,
+      badge: c.category,
+      trustBadgeType: c.trustBadge,
+      meta: [{ icon: 'date' as const, text: c.certification }],
+      actionLabel: 'Enroll Now',
+    })),
+  },
+  '/student/books': {
+    title: 'Books & PDFs',
+    teluguTitle: 'పుస్తకాలు & పిడిఎఫ్',
+    description: 'Free textbooks, study material, and PDF resources for students.',
+    searchPlaceholder: 'Search books...',
+    filters: [
+      { label: 'Intermediate', value: 'Intermediate' },
+      { label: 'Languages', value: 'Languages' },
+      { label: 'Competitive Exams', value: 'Competitive Exams' },
+      { label: 'Secondary', value: 'Secondary' },
+      { label: 'IT / Programming', value: 'IT / Programming' },
+    ],
+    items: bookResources.map((b) => ({
+      id: b.id,
+      title: b.title,
+      description: `${b.author} · ${b.format}`,
+      href: `/student/books/${b.id}`,
+      badge: b.category,
+      trustBadgeType: b.trustBadge,
+      actionLabel: 'Download',
+    })),
+  },
+  '/student/institutions': {
+    title: 'Institutions',
+    teluguTitle: 'సంస్థలు',
+    description: 'Educational institutions and governing bodies in Andhra Pradesh.',
+    searchPlaceholder: 'Search institutions...',
+    items: institutions.map((inst) => ({
+      id: inst.id,
+      title: inst.name,
+      teluguTitle: inst.teluguName,
+      description: inst.description,
+      href: `/student/institutions/${inst.id}`,
+      badge: inst.category,
+      trustBadgeType: inst.trustBadge,
+      meta: [{ icon: 'location' as const, text: inst.location }],
+      actionLabel: 'View Profile',
+    })),
+  },
+  '/student/government-schemes': {
+    title: 'Government Schemes',
+    teluguTitle: 'ప్రభుత్వ పథకాలు',
+    description: 'Education-focused government schemes and welfare programs for students.',
+    searchPlaceholder: 'Search schemes...',
+    items: governmentSchemes.map((s) => ({
+      id: s.id,
+      title: s.title,
+      teluguTitle: s.teluguTitle,
+      description: `${s.department} · ${s.benefits}`,
+      href: `/student/government-schemes/${s.id}`,
+      badge: s.category,
+      trustBadgeType: s.trustBadge,
+      actionLabel: 'View Details',
+    })),
+  },
+  '/volunteer/opportunities': {
+    title: 'Volunteer Opportunities',
+    teluguTitle: 'స్వచ్ఛ సేవ అవకాశాలు',
+    description: 'Give your time to causes that matter across Andhra Pradesh.',
+    searchPlaceholder: 'Search volunteer opportunities...',
+    filters: [
+      { label: 'Education', value: 'Education' },
+      { label: 'Animal Welfare', value: 'Animal Welfare' },
+      { label: 'Digital Empowerment', value: 'Digital Empowerment' },
+      { label: 'Food Distribution', value: 'Food Distribution' },
+      { label: 'Environment', value: 'Environment' },
+      { label: 'Healthcare', value: 'Healthcare' },
+    ],
+    items: volunteerOpportunities.map((v) => ({
+      id: v.id,
+      title: v.title,
+      description: `${v.organization} · ${v.cause}`,
+      href: `/volunteer/opportunities/${v.id}`,
+      badge: v.cause,
+      trustBadgeType: v.trustBadge,
+      meta: [
+        { icon: 'location' as const, text: v.location },
+        { icon: 'date' as const, text: v.commitment },
+      ],
+      actionLabel: 'Get Involved',
+    })),
+  },
+  '/volunteer/donation-drives': {
+    title: 'Donation Drives',
+    teluguTitle: 'దాన కార్యక్రమాలు',
+    description: 'Active donation drives — contribute clothes, books, food, or your time.',
+    searchPlaceholder: 'Search donation drives...',
+    filters: [
+      { label: 'Environment', value: 'Environment' },
+      { label: 'Clothing', value: 'Clothing' },
+      { label: 'Education', value: 'Education' },
+      { label: 'Food', value: 'Food' },
+    ],
+    items: donationDrives.map((d) => ({
+      id: d.id,
+      title: d.title,
+      teluguTitle: d.teluguTitle,
+      description: `${d.organization} · ${d.location}`,
+      href: `/volunteer/donation-drives/${d.id}`,
+      badge: d.category,
+      trustBadgeType: d.trustBadge,
+      meta: [
+        { icon: 'location' as const, text: d.location },
+        { icon: 'date' as const, text: d.date },
+      ],
+      actionLabel: 'Contribute',
+    })),
+  },
+};
