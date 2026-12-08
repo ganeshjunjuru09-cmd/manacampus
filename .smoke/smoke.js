@@ -17,6 +17,7 @@ const virtualConsole = new VirtualConsole();
 const errors = [];
 virtualConsole.on('error', (...a) => errors.push(['console.error', a.map(String).join(' ').slice(0, 500)]));
 virtualConsole.on('warn', (...a) => errors.push(['console.warn', a.map(String).join(' ').slice(0, 300)]));
+virtualConsole.on('log', (...a) => errors.push(['console.log', a.map(String).join(' ').slice(0, 300)]));
 virtualConsole.on('jsdomError', (e) => errors.push(['jsdomError', String(e && e.message || e).slice(0, 500)]));
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
@@ -36,13 +37,16 @@ window.CSSStyleRule = window.CSSStyleRule || Object;
 
 // Intercept Supabase REST calls with realistic PostgREST responses so sections render.
 const realFetch = window.fetch.bind(window);
+const fetchLog = [];
+window.__fetchLog = fetchLog;
 window.fetch = (input, init) => {
   const url = typeof input === 'string' ? input : input && input.url ? input.url : '';
+  fetchLog.push(url.slice(0, 120));
   if (url.includes('/rest/v1/')) {
     const table = (url.match(/rest\/v1\/([a-z_]+)/) || [])[1];
     const rows = {
       posts: [
-        { id: 'p1', title: 'Placement drive at Andhra University', content: 'Register before Friday for the campus placement drive.', category: 'job', image_url: null, location: 'Visakhapatnam', created_at: new Date(Date.now() - 3600e3).toISOString(), is_trending: true },
+        { id: 'p1', title: 'Placement drive at Andhra University', content: 'Register before Friday for the campus placement drive.', category: 'job', image_url: 'https://picsum.photos/seed/x/400/200', location: 'Visakhapatnam', created_at: new Date(Date.now() - 3600e3).toISOString(), is_trending: true },
         { id: 'p2', title: 'Blood donation camp — MVP Colony', content: 'O-negative urgently needed at the community hall.', category: 'blood-request', image_url: null, location: 'MVP Colony', created_at: new Date(Date.now() - 7200e3).toISOString(), is_trending: true },
       ],
       community_events: [
@@ -58,14 +62,14 @@ window.fetch = (input, init) => {
         { id: 'c1', name: 'Andhra University', college_type: 'University', location: 'Waltair' },
       ],
     }[table] || [];
-    return Promise.resolve(new window.Response(JSON.stringify(rows), {
+    return Promise.resolve(new Response(JSON.stringify(rows), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     }));
   }
   if (url.includes('/auth/v1/')) {
     // Session check: no session
-    return Promise.resolve(new window.Response(JSON.stringify({}), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    return Promise.resolve(new Response(JSON.stringify({}), { status: 400, headers: { 'Content-Type': 'application/json' } }));
   }
   return realFetch(input, init);
 };
@@ -94,10 +98,23 @@ setTimeout(() => {
     if (a.querySelector('a')) nested++;
   }
   errors.push(['nested-anchors', String(nested)]);
+  errors.push(['fetch-log', JSON.stringify(window.__fetchLog.slice(0, 15))]);
+  // Simulate a click on the first /feeds trending card
+  const trendLink = [...doc.querySelectorAll('a[href="/feeds"]')].find((a) => a.textContent.includes('Placement') || a.querySelector('img'));
+  if (trendLink) {
+    try {
+      trendLink.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+      errors.push(['click-test', 'clicked trending card, url now: ' + window.location.pathname]);
+    } catch (e) {
+      errors.push(['click-test', 'click threw: ' + e.message]);
+    }
+  } else {
+    errors.push(['click-test', 'no trending card anchor found (cards render as divs w/ role=link on web)']);
+  }
   const bodyText = doc.body.textContent.slice(0, 400);
   errors.push(['body-text', bodyText.replace(/\s+/g, ' ').trim().slice(0, 300)]);
   const filtered = errors.filter(([, m]) => !/Download the React DevTools/.test(m));
   console.log('=== SMOKE RESULTS ===');
   for (const [kind, msg] of filtered) console.log('[' + kind + ']', msg);
   process.exit(0);
-}, 3000);
+}, 8000);
