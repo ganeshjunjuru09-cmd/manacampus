@@ -1,1 +1,1 @@
-export { CounsellingScreen } from '@/screens/counselling';
+export { CounsellingScreen as default } from '@/screens/counselling';
