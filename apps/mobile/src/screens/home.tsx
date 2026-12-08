@@ -69,32 +69,45 @@ function useHomeData() {
     try {
       setError(null);
       const supabase = getSupabase();
+      // Abort requests that hang (network offline, DNS stall) so the UI can
+      // surface an error instead of spinning forever. AbortSignal.timeout is
+      // unavailable on some runtimes; fall back to a controller.
+      const timeoutSignal = () => {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 15000);
+        return ctrl.signal;
+      };
       const [trendingRes, eventsRes, jobsRes, internRes, collegesRes] = await Promise.all([
         supabase
           .from('posts')
           .select('id, title, content, category, image_url, location, created_at, is_trending')
           .order('created_at', { ascending: false })
-          .limit(10),
+          .limit(10)
+          .abortSignal(timeoutSignal()),
         supabase
           .from('community_events')
           .select('id, title, date, time, location, description, category, image_url')
           .order('date', { ascending: true })
-          .limit(6),
+          .limit(6)
+          .abortSignal(timeoutSignal()),
         supabase
           .from('student_jobs')
           .select('id, title, company, category, location, type, salary_range')
           .order('created_at', { ascending: false })
-          .limit(5),
+          .limit(5)
+          .abortSignal(timeoutSignal()),
         supabase
           .from('student_internships')
           .select('id, title, company, category, location, type, salary_range')
           .order('created_at', { ascending: false })
-          .limit(5),
+          .limit(5)
+          .abortSignal(timeoutSignal()),
         supabase
           .from('colleges')
           .select('id, name, college_type, location')
           .order('name', { ascending: true })
-          .limit(6),
+          .limit(6)
+          .abortSignal(timeoutSignal()),
       ]);
       if (trendingRes.error) throw trendingRes.error;
       setTrending((trendingRes.data ?? []) as unknown as FeedPost[]);
@@ -103,7 +116,11 @@ function useHomeData() {
       setInternships(internRes.error ? [] : (internRes.data ?? []) as JobItem[]);
       setColleges(collegesRes.error ? [] : (collegesRes.data ?? []) as CollegeItem[]);
     } catch (e: any) {
-      setError(e?.message ?? 'Could not load home content');
+      const msg =
+        e?.name === 'AbortError' || e?.message?.includes('abort')
+          ? 'Request timed out — check your connection'
+          : e?.message ?? 'Could not load home content';
+      setError(msg);
       setTrending((t) => t ?? []);
       setEvents((v) => v ?? []);
       setJobs((j) => j ?? []);
@@ -277,10 +294,13 @@ export function HomeScreen() {
   const { trending, events, jobs, internships, colleges, error, reload } = useHomeData();
   const [refreshing, setRefreshing] = useState(false);
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    reload();
-    setTimeout(() => setRefreshing(false), 800);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
   }, [reload]);
 
   const loading = trending === null;
@@ -468,10 +488,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
+    boxShadow: '0px 2px 6px rgba(0,0,0,0.05)',
     elevation: 2,
   },
   searchPlaceholder: { flex: 1, fontSize: 14 },
@@ -496,10 +513,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: 'hidden',
     padding: 20,
-    shadowColor: '#1F1F1F',
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 16,
+    boxShadow: '0px 8px 16px rgba(31,31,31,0.1)',
     elevation: 4,
   },
   heroCircleLg: {
@@ -561,10 +575,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 15,
     paddingVertical: 9,
-    shadowColor: '#1F1F1F',
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 6,
+    boxShadow: '0px 4px 6px rgba(31,31,31,0.1)',
     elevation: 3,
   },
   heroCtaText: { fontSize: 13.5, fontWeight: '700', color: '#0d4e4a' },

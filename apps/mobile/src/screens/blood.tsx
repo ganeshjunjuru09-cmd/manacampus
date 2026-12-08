@@ -347,18 +347,12 @@ const styles = StyleSheet.create({
   },
   sheetLight: {
     backgroundColor: Colors.background,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowOffset: { width: 0, height: -4 },
-    shadowRadius: 12,
+    boxShadow: '0px -4px 12px rgba(0,0,0,0.12)',
     elevation: 12,
   },
   sheetDark: {
     backgroundColor: Colors.cardDark,
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowOffset: { width: 0, height: -4 },
-    shadowRadius: 12,
+    boxShadow: '0px -4px 12px rgba(0,0,0,0.4)',
     elevation: 12,
   },
   sheetHandleWrap: {

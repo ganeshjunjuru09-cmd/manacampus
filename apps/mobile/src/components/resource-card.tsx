@@ -91,10 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     gap: 12,
-    shadowColor: '#1F1F1F',
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 2,
+    boxShadow: '0px 1px 2px rgba(31,31,31,0.04)',
     elevation: 1,
   },
   pressed: {

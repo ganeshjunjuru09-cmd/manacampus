@@ -5,7 +5,7 @@
 - ManaCampus: Next.js 13.5 web app (App Router, master reference) + Expo mobile app in `apps/mobile` (RN 0.76.9, SDK 52) — student/community product with blood-donation dimension, Visakhapatnam-based.
 - Workflow: one mobile screen at a time, wait for user approval; website must never be modified.
 - Mobile is a native mirror of the website (design + data, no webview); preserve website UI, assets, Expo project ID, package `in.manacampus.app`.
-- Full web-to-Expo UI replication is complete; every user-facing website screen mirrored except admin panel (out of scope).
+- Full web-to-Expo UI replication complete; every user-facing website screen mirrored except admin panel (out of scope).
 - Feature set: counselling predictor, 4 student hubs (courses, jobs & internships, scholarships & perks, CETs & admissions), Colleges & Universities directory, 7 info pages, Terms/Privacy, onboarding wizard, Settings, Account Details, Notification Center, Create composer, Contact & Support.
 - Auth: Supabase sole authority; OTP login + session restore + onboarding on mobile. Google sign-in disabled ("Soon").
 
@@ -22,7 +22,7 @@
 - Mobile bottom nav: Home, Feeds, raised emerald Create (+) center (bottom sheet + "More" grid), Search, Community.
 - Blood screen: fixed-height map (never resized/reloaded), draggable details overlay; map+list stacked vertically was the old bug's root cause.
 - Gradient support via Expo official gradient package; blue gradients in web hero/banners (`#0B2F6B→#0879E8`). Press-scale on tappable cards; dismissals persist.
-- Shadow conventions: RN 0.76 deprecates `shadow*` props — use `boxShadow` with Android `elevation` preserved (applied across all mobile screens).
+- Shadow conventions: RN 0.76 deprecates `shadow*` props — use `boxShadow` with Android `elevation` preserved. **Migration now complete app-wide** (last 13 blocks in 7 files: home, blood sheet, counselling, item detail, category listing, resource card, bottom nav); zero `shadowColor` occurrences remain.
 
 ## Decisions, constraints & rationale
 
@@ -30,10 +30,13 @@
 - **PostgREST pitfall:** `expires_at.gt.now()` returns HTTP 400 — generate ISO 8601 at runtime. Never report success without visual/browser proof.
 - Platform-split pattern for RN-web-only libs (`*.native.tsx` / `.web.tsx` + TS shim); `react-native-maps` is Android-only dep.
 - Mobile data: live Supabase, same tables/ordering as web, incl. `home_features` for admin-controlled section order; `manacampus.org/api/feeds` removed.
-- **Dependency repair rule:** root-level installs wipe `apps/mobile` (this recurs — happened again during audit) — always `npm install --prefix /home/project/apps/mobile`.
+- **Dependency repair rule:** root-level installs wipe `apps/mobile` (recurs) — always `npm install --prefix /home/project/apps/mobile`.
 - Locked deps: `expo@52.0.49`, `expo-router@4.0.22`, `expo-asset@11.0.5`, `@expo/config-plugins@9.0.17`, `@expo/prebuild-config@8.0.0`/`8.2.0`, `expo-font@~13.0.4`, `query-string@7.1.1`. No upgrades.
 - **EAS:** owner `ganeshjunjuru`, project ID `52c4b2d2-0f87-48c9-ba77-da0ebe554e92`, preview→APK, production→AAB. Terminal has no Expo session; user runs login+build locally and instructed not to be asked for manual diagnostics/credentials.
 - Bolt terminal lacks grep/cut/head — use Node.js scripts. Run Android and web bundle checks independently when touching shared mobile files.
+- **Runtime harness technique:** execute the exported web bundle in a simulated browser (jsdom-based) to capture real exceptions/stack traces; verify fixes against rebuilt bundles. jsdom has no font engine or visual rendering — its font rejections are expected noise.
+- **expo-font web loader:** "6000ms timeout exceeded" string originates from expo-font's `FontFace.load` observer (not Supabase); fonts ship correctly in the export. Benign unhandled rejections on slow networks only.
+- **Home reliability fixes (verified on rebuilt bundle):** all home queries have 15s abort guards (timeout → amber error notice, real errors surface verbatim); pull-to-refresh now awaits the actual reload instead of a fake 800ms timer (spinner can't get stuck or clear prematurely). TrendingCard → Link → Pressable → `<a>` chain verified clean via click simulation; `FeedPost` fields nullable-safe.
 - Documented mobile deviations from web (intentional, preserved): profile photo upload not wired; settings toggles on-device only; support tickets stored on-device.
 - Security findings (report-only, for `/mc-control` admin work): OTP codes in API responses, client-trusted session cache JSON, allow-all insert RLS on `user_profiles`, config tables writable by any signed-in user; RLS migration 019 exists but config tables unverified.
 - Website has pre-existing duplicate routes (`exam-results` vs `exams-results`, `institutes` vs `institutions`) — noted only; website untouched.
@@ -43,8 +46,9 @@
 
 - Colleges & Universities screen built and verified (builds clean, reachable from Home/quick links); on-device feel of its courses bottom sheet unverified.
 - Live-data smoke tests need credentials: OTP login, feeds, blood-map coordinates not runtime-tested in terminal.
-- Manual device checks outstanding: blood map drag gestures, new colleges screen.
+- Manual device checks outstanding: blood map drag gestures, colleges screen, pull-to-refresh spinner behavior on real slow networks.
 - Font alignment (Inter + Noto Sans Telugu) and color token sync (`#0d4e4a` vs `#0d4e4c`) not yet applied to mobile.
 - Mobile Search and Saved screens remain placeholders; "Customize Home" opens website's customization page (native sheet deferred).
 - Home blood-request card is rows-only; embedding a map undecided (only one post has coordinates).
-- Full error audit completed (per user request): clean tsc on both apps, Android ~4 MB and web ~2.09 MB production exports, website build all pass; no ESLint configured for mobile.
+- Whether expo-font web timeout rejections should be explicitly caught/suppressed on web (investigated, root cause known; no fix applied since benign) — user hasn't requested it.
+- Full error audit completed earlier: clean tsc on both apps, Android ~4 MB and web ~2.09 MB production exports, website build all pass; no ESLint configured for mobile. Home runtime investigation closed with harness-verified fixes (0 TS errors, both exports pass); if user still sees browser errors, await their exact console message for further tracing.
