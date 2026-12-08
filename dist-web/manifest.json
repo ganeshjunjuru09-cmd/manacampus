@@ -1,0 +1,35 @@
+{
+  "name": "ManaCampus",
+  "short_name": "ManaCampus",
+  "description": "Connecting people with help, services & information across Andhra Pradesh and India.",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "portrait",
+  "background_color": "#0d4e4a",
+  "theme_color": "#0d4e4a",
+  "categories": ["civic", "education", "health", "government"],
+  "lang": "en-IN",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/file_00000000490882119bfd983e06365328.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/file_00000000490882119bfd983e06365328.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/file_00000000490882119bfd983e06365328.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

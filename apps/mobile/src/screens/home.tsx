@@ -14,7 +14,7 @@ import {
   Image,
 } from 'react-native';
 import { useEffect, useState, useCallback } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -159,15 +159,14 @@ const SERVICE_SHORTCUTS: { label: string; href: string; icon: Ionicon; color: st
 // ---- Section pieces ----
 function SectionHead({ title, href, dark }: { title: string; href?: string; dark: boolean }) {
   const t = themed(dark);
+  const router = useRouter();
   return (
     <View style={styles.sectionHead}>
       <Text style={[styles.sectionTitle, { color: t.text }]}>{title}</Text>
       {href ? (
-        <Link href={href as any} asChild>
-          <Pressable hitSlop={8}>
-            <Text style={styles.sectionLink}>See all</Text>
-          </Pressable>
-        </Link>
+        <Pressable hitSlop={8} onPress={() => router.push(href as any)}>
+          <Text style={styles.sectionLink}>See all</Text>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -175,9 +174,12 @@ function SectionHead({ title, href, dark }: { title: string; href?: string; dark
 
 function TrendingCard({ post, dark }: { post: FeedPost; dark: boolean }) {
   const t = themed(dark);
+  const router = useRouter();
   return (
-    <Link href="/feeds" asChild>
-      <Pressable style={[styles.trendCard, { backgroundColor: t.card, borderColor: t.border }]}>
+    <Pressable
+      style={[styles.trendCard, { backgroundColor: t.card, borderColor: t.border }]}
+      onPress={() => router.push('/feeds')}
+    >
         {post.image_url ? (
           <Image source={{ uri: post.image_url }} style={styles.trendImage} />
         ) : (
@@ -205,17 +207,19 @@ function TrendingCard({ post, dark }: { post: FeedPost; dark: boolean }) {
           ) : null}
         </View>
       </Pressable>
-    </Link>
   );
 }
 
 function EventRow({ ev, dark }: { ev: CampusEvent; dark: boolean }) {
   const t = themed(dark);
+  const router = useRouter();
   const day = ev.date ? ev.date.slice(8, 10) : '—';
   const mon = ev.date ? ev.date.slice(5, 7) : '';
   return (
-    <Link href="/community/events" asChild>
-      <Pressable style={[styles.eventRow, { backgroundColor: t.card, borderColor: t.border }]}>
+    <Pressable
+      style={[styles.eventRow, { backgroundColor: t.card, borderColor: t.border }]}
+      onPress={() => router.push('/community/events')}
+    >
         <View style={styles.eventDate}>
           <Text style={styles.eventDay}>{day}</Text>
           <Text style={styles.eventMon}>{mon}</Text>
@@ -239,15 +243,17 @@ function EventRow({ ev, dark }: { ev: CampusEvent; dark: boolean }) {
         </View>
         <Ionicons name="chevron-forward" size={16} color={t.muted} />
       </Pressable>
-    </Link>
   );
 }
 
 function JobRow({ item, dark, kind }: { item: JobItem; dark: boolean; kind: 'job' | 'internship' }) {
   const t = themed(dark);
+  const router = useRouter();
   return (
-    <Link href={kind === 'job' ? '/student/jobs' : '/student/internships'} asChild>
-      <Pressable style={[styles.eventRow, { backgroundColor: t.card, borderColor: t.border }]}>
+    <Pressable
+      style={[styles.eventRow, { backgroundColor: t.card, borderColor: t.border }]}
+      onPress={() => router.push(kind === 'job' ? '/student/jobs' : '/student/internships')}
+    >
         <View style={[styles.jobIcon, { backgroundColor: t.pill }]}>
           <Ionicons name={kind === 'job' ? 'briefcase' : 'school'} size={16} color={dark ? Colors.primaryDarkTheme : Colors.primary} />
         </View>
@@ -264,15 +270,17 @@ function JobRow({ item, dark, kind }: { item: JobItem; dark: boolean; kind: 'job
         </View>
         <Ionicons name="chevron-forward" size={16} color={t.muted} />
       </Pressable>
-    </Link>
   );
 }
 
 function CollegeRow({ c, dark }: { c: CollegeItem; dark: boolean }) {
   const t = themed(dark);
+  const router = useRouter();
   return (
-    <Link href="/student/colleges" asChild>
-      <Pressable style={[styles.collegeCard, { backgroundColor: t.card, borderColor: t.border }]}>
+    <Pressable
+      style={[styles.collegeCard, { backgroundColor: t.card, borderColor: t.border }]}
+      onPress={() => router.push('/student/colleges')}
+    >
         <View style={[styles.collegeIcon, { backgroundColor: t.pill }]}>
           <Ionicons name="business" size={18} color={dark ? Colors.primaryDarkTheme : Colors.primary} />
         </View>
@@ -281,7 +289,6 @@ function CollegeRow({ c, dark }: { c: CollegeItem; dark: boolean }) {
           {[c.college_type, c.location].filter(Boolean).join(' · ')}
         </Text>
       </Pressable>
-    </Link>
   );
 }
 
@@ -371,12 +378,13 @@ export function HomeScreen() {
               <Text style={styles.heroSubtitle}>
                 Opportunities, events and services — all in one place.
               </Text>
-              <Link href="/opportunities" asChild>
-                <Pressable style={({ pressed }) => [styles.heroCta, pressed && { transform: [{ scale: 0.95 }] }]}>
-                  <Text style={styles.heroCtaText}>Explore Opportunities</Text>
-                  <Ionicons name="arrow-forward" size={15} color="#0d4e4a" />
-                </Pressable>
-              </Link>
+              <Pressable
+                style={({ pressed }) => [styles.heroCta, pressed && { transform: [{ scale: 0.95 }] }]}
+                onPress={() => router.push('/opportunities')}
+              >
+                <Text style={styles.heroCtaText}>Explore Opportunities</Text>
+                <Ionicons name="arrow-forward" size={15} color="#0d4e4a" />
+              </Pressable>
             </View>
           </LinearGradient>
         ) : null}
@@ -449,20 +457,20 @@ export function HomeScreen() {
           <SectionHead title="Service Shortcuts" href="/services" dark={dark} />
           <View style={styles.serviceGrid}>
             {SERVICE_SHORTCUTS.map((s) => (
-              <Link key={s.label} href={s.href as any} asChild>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.serviceCard,
-                    { backgroundColor: t.card, borderColor: t.border },
-                    pressed && { transform: [{ scale: 0.95 }] },
-                  ]}
-                >
-                  <View style={[styles.serviceIcon, { backgroundColor: s.bg }]}>
-                    <Ionicons name={s.icon} size={18} color={s.color} />
-                  </View>
-                  <Text style={[styles.serviceLabel, { color: t.text }]} numberOfLines={2}>{s.label}</Text>
-                </Pressable>
-              </Link>
+              <Pressable
+                key={s.label}
+                style={({ pressed }) => [
+                  styles.serviceCard,
+                  { backgroundColor: t.card, borderColor: t.border },
+                  pressed && { transform: [{ scale: 0.95 }] },
+                ]}
+                onPress={() => router.push(s.href as any)}
+              >
+                <View style={[styles.serviceIcon, { backgroundColor: s.bg }]}>
+                  <Ionicons name={s.icon} size={18} color={s.color} />
+                </View>
+                <Text style={[styles.serviceLabel, { color: t.text }]} numberOfLines={2}>{s.label}</Text>
+              </Pressable>
             ))}
           </View>
         </View>
