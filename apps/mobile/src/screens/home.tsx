@@ -97,7 +97,7 @@ function useHomeData() {
           .limit(6),
       ]);
       if (trendingRes.error) throw trendingRes.error;
-      setTrending((trendingRes.data ?? []) as FeedPost[]);
+      setTrending((trendingRes.data ?? []) as unknown as FeedPost[]);
       setEvents(eventsRes.error ? [] : (eventsRes.data ?? []) as CampusEvent[]);
       setJobs(jobsRes.error ? [] : (jobsRes.data ?? []) as JobItem[]);
       setInternships(internRes.error ? [] : (internRes.data ?? []) as JobItem[]);

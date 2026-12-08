@@ -188,7 +188,7 @@ function Select({
                     {item.label}
                   </Text>
                   {item.value === value && (
-                    <Ionicons name="check" size={14} color={WEB.blue600} />
+                    <Ionicons name="checkmark" size={14} color={WEB.blue600} />
                   )}
                 </Pressable>
               )}
@@ -663,7 +663,7 @@ export function CounsellingScreen() {
                                     hitSlop={4}
                                   >
                                     <Ionicons
-                                      name={selected ? 'check' : 'add'}
+                                      name={selected ? 'checkmark' : 'add'}
                                       size={14}
                                       color="#ffffff"
                                     />
