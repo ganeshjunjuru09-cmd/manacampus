@@ -15,10 +15,11 @@ import {
   StyleSheet,
   TextInput,
   Modal,
+  Image,
   useColorScheme,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrustBadge } from '@/trust';
