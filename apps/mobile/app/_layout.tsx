@@ -36,7 +36,7 @@ const SCREENS = [
   'student/institutions',
   'student/government-schemes',
   'student/counselling',
-  'student/institutes',
+
   'student/online-courses',
   'student/jobs-internships',
   'student/scholarships-perks',
