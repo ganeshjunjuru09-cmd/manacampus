@@ -8,8 +8,8 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useState,
 } from 'react-native';
+import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader } from '@/components/page-header';
 import { ResourceCard } from '@/components/resource-card';

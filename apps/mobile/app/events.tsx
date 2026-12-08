@@ -7,7 +7,7 @@ import { Link } from 'expo-router';
 const EVENTS = [
   { icon: 'heart' as const, label: 'Free Medical Camp', when: 'September 28 · Gajuwaka, Visakhapatnam', href: '/services/medical-camps', color: '#0891B2', bg: 'rgba(20,184,166,0.1)' },
   { icon: 'water' as const, label: 'Blood Donation Camp', when: 'October 10 · ARM Hospital, Visakhapatnam', href: '/services/blood-donation', color: '#DC2626', bg: 'rgba(244,63,94,0.1)' },
-  { icon: 'waves' as const, label: 'Beach Cleanup Drive', when: 'October 5 · Rushikonda Beach', href: '/community/events', color: '#0284C7', bg: 'rgba(14,165,233,0.1)' },
+  { icon: 'pulse' as const, label: 'Beach Cleanup Drive', when: 'October 5 · Rushikonda Beach', href: '/community/events', color: '#0284C7', bg: 'rgba(14,165,233,0.1)' },
   { icon: 'restaurant' as const, label: 'Annadanam Food Drive', when: 'Every Sunday · Old Town Community Hall', href: '/services/annadanam', color: '#D97706', bg: 'rgba(245,158,11,0.1)' },
   { icon: 'paw' as const, label: 'Animal Feeding & Adoption Day', when: 'October 12 · City Shelter Center', href: '/services/animal-welfare', color: '#7C3AED', bg: 'rgba(139,92,246,0.1)' },
 ];

@@ -59,7 +59,7 @@ export default function AboutScreen() {
           <View style={styles.card}>
             <View style={styles.cardHead}>
               <View style={styles.headIcon}>
-                <Ionicons name="target" size={16} color={Colors.primary} />
+                <Ionicons name="radio-button-on" size={16} color={Colors.primary} />
               </View>
               <Text style={styles.cardTitle}>Our mission</Text>
             </View>
