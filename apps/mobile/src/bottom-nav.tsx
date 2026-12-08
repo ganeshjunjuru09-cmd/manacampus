@@ -24,10 +24,10 @@ const TABS: { href: string; label: string; icon: Ionicon }[] = [
 ];
 
 const CREATE_ACTIONS: { href: string; label: string; icon: Ionicon; description: string }[] = [
+  { href: '/create', label: 'Create Post', icon: 'add-circle', description: 'Announcements, events, info and more' },
   { href: '/services/blood-donation', label: 'Blood Request', icon: 'water', description: 'View and follow live requests' },
   { href: '/community/events', label: 'Community Event', icon: 'calendar', description: 'See what is happening nearby' },
   { href: '/volunteer/opportunities', label: 'Volunteer', icon: 'hand-left', description: 'Find causes to support' },
-  { href: '/feeds', label: 'Announcement', icon: 'megaphone', description: 'Latest community updates' },
 ];
 
 const MORE_ITEMS: { href: string; label: string; icon: Ionicon }[] = [
@@ -36,9 +36,15 @@ const MORE_ITEMS: { href: string; label: string; icon: Ionicon }[] = [
   { href: '/services', label: 'Services', icon: 'grid' },
   { href: '/discover', label: 'Discover', icon: 'compass' },
   { href: '/health', label: 'Health', icon: 'heart' },
-  { href: '/legal', label: 'Legal', icon: 'scale' },
+  { href: '/updates', label: 'Notifications', icon: 'notifications' },
   { href: '/government', label: 'Government', icon: 'business' },
+  { href: '/legal', label: 'Legal', icon: 'scale' },
   { href: '/help', label: 'Help', icon: 'information-circle' },
+  { href: '/contact', label: 'Contact', icon: 'call' },
+  { href: '/organizations', label: 'Organizations', icon: 'people-circle' },
+  { href: '/events', label: 'Events', icon: 'calendar' },
+  { href: '/resources', label: 'Resources', icon: 'folder' },
+  { href: '/about', label: 'About', icon: 'information-circle' },
   { href: '/saved', label: 'Saved', icon: 'bookmark' },
   { href: '/profile', label: 'Profile', icon: 'person' },
 ];

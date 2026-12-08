@@ -189,8 +189,8 @@ export default function SettingsScreen() {
         </Card>
 
         {/* Support & legal */}
-        <Card icon="lifebuoy" tint="#E11D48" title="Support & legal" t={t}>
-          <LinkRow icon="lifebuoy" label="Help & support" href="/help" t={t} last={false} />
+        <Card icon="help-buoy" tint="#E11D48" title="Support & legal" t={t}>
+          <LinkRow icon="help-buoy" label="Help & support" href="/help" t={t} last={false} />
           <LinkRow icon="call" label="Contact support" href="/contact" t={t} last={false} />
           <LinkRow icon="document-text" label="Terms of service" href="/terms" t={t} last={false} />
           <LinkRow icon="document-text" label="Privacy policy" href="/privacy" t={t} last />
