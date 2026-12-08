@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable, ActivityIndicator, useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, Link } from 'expo-router';
 import { getSupabase, SecureStore } from '@/supabase';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/colors';
 
 interface Profile {
@@ -99,6 +100,20 @@ export function ProfileScreen() {
         <Row label="Blood group" value={profile?.blood_group ?? '—'} dark={dark} />
         <Row label="Role" value={profile?.role ?? 'member'} dark={dark} />
       </View>
+      <Link href="/profile/account-details" asChild>
+        <Pressable style={[styles.linkRow, dark ? styles.cardDark : styles.cardLight]}>
+          <Ionicons name="person" size={16} color={Colors.primary} />
+          <Text style={[styles.linkText, dark && styles.textDark]}>Account Details</Text>
+          <Ionicons name="chevron-forward" size={16} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
+        </Pressable>
+      </Link>
+      <Link href="/settings" asChild>
+        <Pressable style={[styles.linkRow, dark ? styles.cardDark : styles.cardLight]}>
+          <Ionicons name="settings" size={16} color={Colors.primary} />
+          <Text style={[styles.linkText, dark && styles.textDark]}>Settings</Text>
+          <Ionicons name="chevron-forward" size={16} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
+        </Pressable>
+      </Link>
       <Pressable style={styles.signOutBtn} onPress={handleSignOut}>
         <Text style={styles.signOutText}>Sign Out</Text>
       </Pressable>
@@ -169,6 +184,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
+    marginTop: 8,
   },
+  linkRow: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  linkText: { flex: 1, fontSize: 14, fontWeight: '600', color: Colors.foreground },
   signOutText: { color: Colors.destructive, fontWeight: '700', fontSize: 15 },
 });

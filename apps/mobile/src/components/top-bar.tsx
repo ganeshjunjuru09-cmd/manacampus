@@ -65,7 +65,7 @@ export function TopBar({
           </Pressable>
         ) : null}
         {showNotifications ? (
-          <Pressable style={styles.bell} hitSlop={8} onPress={() => router.push('/feeds')}>
+          <Pressable style={styles.bell} hitSlop={8} onPress={() => router.push('/updates')}>
             <Ionicons name="notifications-outline" size={18} color={dark ? Colors.mutedForegroundDark : Colors.mutedForeground} />
             {notificationDot ? <View style={styles.bellDot} /> : null}
           </Pressable>
